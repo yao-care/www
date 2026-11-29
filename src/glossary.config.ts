@@ -180,7 +180,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
   },
   {
     slug: 'drug-repurposing',
-    updatedAt: '2026-06-14',
+    updatedAt: '2026-11-30',
     topic: 'explainable-medical-ai',
     term: '老藥新用（Drug Repurposing）',
     en: 'Drug Repurposing / Repositioning',
@@ -197,6 +197,9 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
       '常用知識圖譜 + 圖神經網路預測',
     ],
     related: ['txgnn'],
+    sources: [
+      { label: 'NIH NCATS - New Therapeutic Uses', url: 'https://ncats.nih.gov/ntu/about' },
+    ],
   },
   {
     slug: 'cdss',
