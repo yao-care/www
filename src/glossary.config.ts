@@ -229,7 +229,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
   },
   {
     slug: 'genai-medical-guidance',
-    updatedAt: '2026-06-14',
+    updatedAt: '2026-12-03',
     topic: 'medical-ai-governance',
     term: '醫療機構應用生成式 AI 指引',
     en: 'MOHW Generative AI Guidance for Healthcare',
@@ -239,6 +239,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     paragraphs: [
       '指引要求醫療場域使用生成式 AI 時，須讓使用者知道內容由 AI 生成、可能有誤；實質臨床主張需溯源；不得逾越為確定診斷或治療指令；並須保護個資、防止幻覺。',
       '對導入醫療 AI 的機構與廠商而言，關鍵在於把這些要求轉化為可檢核、可重現的查核機制，使每次輸出都能對應到揭露、來源標註與權限規範。',
+      '醫療機構若用生成式 AI 製作衛教內容，例如用藥提醒手冊或疾病衛教文案，仍須落在上述五項要求之內。若內容提到特定藥品的療效或適應症，還會另外觸及食品藥物管理署的藥物廣告許可規範；機構內部發布不會自動豁免。判斷衛教與醫療廣告的界線，實務上常看兩點：是否指名特定藥品、是否做出療效保證。這類判斷需要法務或醫事人員覆核，AI 工具本身無法單獨認定。',
     ],
     keyPoints: [
       '衛福部發布（規範版本 115.05.29）',
