@@ -122,6 +122,11 @@ const jsonLd = {
                 ))}
               </ul>
             )}
+            {s.toolLink && (
+              <p class="mt-4 text-base text-[color:var(--color-ink-soft)] leading-relaxed">
+                {s.toolLink.before}<a href={s.toolLink.href} class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">{s.toolLink.label}</a>{s.toolLink.after}
+              </p>
+            )}
           </section>
           {i === entryAfter && <InstitutionEntry entry={GUIDE_INSTITUTION[guide.slug]} />}
           </>

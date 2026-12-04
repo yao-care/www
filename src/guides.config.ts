@@ -7,6 +7,11 @@ export type GuideSection = {
   heading: string;
   paragraphs?: readonly string[];
   bullets?: readonly string[];
+  /**
+   * 段落內的情境連結（接在該段內容之後的一句話，連到站內產品頁）。
+   * 用在讀者讀到這一段正好需要工具的地方，取代頁尾一串連結；文案照產品頁實際功能寫。
+   */
+  toolLink?: { before: string; label: string; href: string; after: string };
 };
 
 export type Guide = {
@@ -175,7 +180,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: 'adult-functional-decline',
-    updatedAt: '2026-06-14',
+    updatedAt: '2026-12-04',
     topic: 'preventive-function-health',
     question: '成人體力、記憶、睡眠變差，是正常老化還是亞健康？',
     searchPhrases: ['體力變差原因', '記憶力下降', '睡不好容易累', '亞健康自我檢測', '健康檢查功能評估'],
@@ -200,6 +205,12 @@ export const GUIDES: readonly Guide[] = [
       {
         heading: '結果怎麼用',
         bullets: ['綠：維持生活習慣', '黃：針對性調整並追蹤', '紅：尋求專業評估（含情緒 / 自傷訊號的求助資源）'],
+        toolLink: {
+          before: '想在家把這五個面向一次自評完、當場看到紅黃綠結果，可以用',
+          label: 'Smart Func 成人功能健康評估',
+          href: '/medical/func/',
+          after: '。大約 10 到 15 分鐘，題目會依你的回答分支，結果可以匯出 PDF 帶去看診，計算都在你的瀏覽器裡完成。',
+        },
       },
     ],
     toolIntro:
