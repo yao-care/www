@@ -10,9 +10,9 @@
 // 三個指標各自獨立，任一站抓失敗或不可信，該指標整批不更新（日期是全站共用的，不能一半新一半舊）：
 //   drug_pages     ← https://{cc}txgnn.yao.care/data/drugs.json 的藥物頁數              → drug_pages_date＝今天
 //   fhir_resources ← https://{cc}txgnn.yao.care/fhir/metadata 的 MK＋CUD（須通過 mkMatchesPages）→ fhir_date＝各站 countedAt 最早的一天
-//   review_records ← github.com/yao-care/{Cc}TxGNN 的 docs/_data/drug_reviews.json records 筆數 → counts_date＝今天
+//   review_records ← github.com/yao-care/{Cc}TxGNN 的 docs/_data/drug_reviews.json 有效紀錄筆數（不含 superseded／withdrawn／resolved_by_regeneration）→ counts_date＝今天
 import fs from 'node:fs';
-import { parseFhirCounts, mkMatchesPages, countDrugPages } from '../src/lib/txgnn-fhir-check.mjs';
+import { parseFhirCounts, mkMatchesPages, countDrugPages, countActiveReviews } from '../src/lib/txgnn-fhir-check.mjs';
 
 const FILE = 'src/data/txgnn-countries.json';
 const CHECK = process.argv.includes('--check');
@@ -43,12 +43,7 @@ const live = await Promise.all(
     cc: c.iso2,
     pages: await settle(getJson(`${site(c.iso2)}data/drugs.json`).then(countDrugPages)),
     fhir: await settle(getJson(`${site(c.iso2)}fhir/metadata`).then(parseFhirCounts)),
-    reviews: await settle(
-      getJson(repoRaw(c.iso2)).then((d) => {
-        if (!Array.isArray(d?.records)) throw new Error('drug_reviews.json 沒有 records 陣列');
-        return d.records.length;
-      }),
-    ),
+    reviews: await settle(getJson(repoRaw(c.iso2)).then(countActiveReviews)),
   })),
 );
 

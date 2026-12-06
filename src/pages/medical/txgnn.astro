@@ -18,7 +18,8 @@ const product = PRODUCT_BY_SLUG.txgnn;
 //   drug_pages     ＝ 各站 /data/drugs.json 的藥物頁數（只含公開藥物頁，不含 noindex 與轉址頁）
 //   fhir_resources ＝ 各站 /fhir/metadata 的 MedicationKnowledge＋ClinicalUseDefinition（日期記在 fhir_date）
 //                    2026-11-15 起站群只把有公開藥物頁的藥放進 FHIR，所以 MK 數約等於藥物頁數
-//   review_records ＝ 各站公開 repo docs/_data/drug_reviews.json 的 records 筆數
+//   review_records ＝ 各站公開 repo docs/_data/drug_reviews.json 會顯示在頁面上的有效紀錄筆數
+//   查核紀錄是程式加 AI 依主管機關資料、官方仿單或資料庫原文做的，不是藥師逐筆人工審閱：對外不要寫「人工查核」
 // 其他設定檔的「約 X 萬」走 src/lib/txgnn-stats.ts，也不要寫死。
 //   basis_zh／basis_short ＝ 各站 /sources/ 頁寫的實際資料依據（不一定是藥監局許可證）
 // 頁面不提四級信心度（very_high／high／medium／low 是內部排序用），只講模型分數與證據等級。
@@ -191,7 +192,7 @@ const galleryOrgUrl = GALLERY_ORG_URL;
 const REPO_EXAMPLES = ['tw', 'us'].map(txgnnSiteBrand);
 // 近期更新：日期取自各站 drug_reviews.json 的 checked 欄位與 repo 的 data-YYYYMMDD tag；查不到日期的寫 date: ''
 const MILESTONES = [
-  { date: REVIEWS_ALL_SITES_SINCE, t: `${countries.length} 站都有公開查核紀錄`, b: `各站 repo 的 drug_reviews.json 合計${wan(totalReviews)}筆，藥物頁上用查核框和查核紀錄表呈現。` },
+  { date: REVIEWS_ALL_SITES_SINCE, t: `${countries.length} 站都有公開查核紀錄`, b: `各站 repo 的 drug_reviews.json 合計${wan(totalReviews)}筆有效紀錄，藥物頁上用查核框和查核紀錄表呈現。` },
   { date: '2026-10-31', t: '查核紀錄擴到多數國家站', b: '這一天起，二十多個國家站陸續開始記錄藥物頁的更正與加註。' },
   { date: '2026-10-03', t: '台灣站開始記錄查核', b: '台灣站第一筆藥物頁查核紀錄，對照食藥署許可證資料。' },
   { date: '', t: '許可證資訊每週自動更新', b: '各站每週依最新的註冊或給付清單資料重算許可證張數與狀態。' },
@@ -480,7 +481,7 @@ const tipAttrs = (code: string) => {
         <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
           <h3 class="text-lg font-bold text-[color:var(--color-ink)]">公開的查核紀錄</h3>
           <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">
-            {countries.length} 站都有藥物頁查核紀錄檔（{REVIEWS_ALL_SITES_SINCE} 起全站）。人工或程式對照各國主管機關資料做的更正與加註，記在各站公開 repo 的 <code class="break-all">docs/_data/drug_reviews.json</code>，藥物頁上用查核框和「查核紀錄」表呈現。{countries.length} 站合計{wan(totalReviews)}筆紀錄（資料日期 {countsDate}）{emptyReviewSites.length > 0 && <>，其中{emptyReviewSites.join('、')}站目前還沒有紀錄</>}。
+            {countries.length} 站都有藥物頁查核紀錄檔（{REVIEWS_ALL_SITES_SINCE} 起全站）。這些是程式加 AI 依各國主管機關資料、官方仿單或資料庫原文做的查核更正與附出處加註，不是藥師逐筆人工審閱；記在各站公開 repo 的 <code class="break-all">docs/_data/drug_reviews.json</code>，藥物頁上用查核框和「查核紀錄」表呈現。{countries.length} 站合計{wan(totalReviews)}筆有效紀錄（不含已撤回或已被取代的，資料日期 {countsDate}）{emptyReviewSites.length > 0 && <>，其中{emptyReviewSites.join('、')}站目前還沒有紀錄</>}。
           </p>
         </div>
         <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
