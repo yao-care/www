@@ -13,7 +13,8 @@
 | Company name | yao.care |
 | Legal name | 藥提醒科技有限公司 (Yao Care Technology Co., Ltd.) |
 | Founded | 2020-05-08 |
-| Headquarters | Taichung, Taiwan（台中市西區台灣大道二段 239 號 13 樓） |
+| Headquarters | Taichung, Taiwan（台中市西區台灣大道二段220號12樓，遠東金融商業大樓）|
+| Phone | 04-2310-0969 |
 | Website | https://www.yao.care |
 | Email | service@yao.care |
 | Company size | 1–10 |
