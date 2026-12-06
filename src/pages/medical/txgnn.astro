@@ -8,18 +8,18 @@ import { TXGNN_SITES, txgnnSiteUrl, txgnnSiteBrand } from '../../seo.config';
 import countries from '../../data/txgnn-countries.json';
 import worldmap from '../../data/txgnn-worldmap.json';
 import { TXGNN_GALLERY_APPS, GALLERY_ORG_URL } from '../../lib/smart-gallery';
+import { wan } from '../../lib/txgnn-stats';
 
 const product = PRODUCT_BY_SLUG.txgnn;
 
-// ─── 對外數字（2026-11-12 自線上資料重抓） ───────────────────────────────────
+// ─── 對外數字 ───────────────────────────────────────────────────────────────
 // 國家數、語言數、藥物頁數、FHIR 檔數、查核紀錄筆數一律由 txgnn-countries.json 算出，不寫死。
-// 重抓方法（要更新時照做，並改 counts_date／drug_pages_date／fhir_date）：
-//   drug_pages     ＝ https://{cc}txgnn.yao.care/data/drugs.json 的 drugs 陣列長度（只含公開藥物頁，不含 noindex 與轉址頁）
-//   fhir_resources ＝ 各站 /fhir/metadata 的 txgnn-resource-counts extension：MedicationKnowledge＋ClinicalUseDefinition（日期＝countedAt，記在 fhir_date）。
-//                    2026-11-15 站群把沒有公開藥物頁的藥從 FHIR 拿掉，合計由 136,737 降為 108,669；
-//                    這兩個數也等於各站公開 repo docs/fhir 下兩個資料夾的 .json 檔數（不含彙總 Bundle），用 git ls-tree -z 數才不會漏非 ASCII 檔名
-//   ⚠ 下方 fhirCount 的防呆是「跟記錄值差超過一半就退回記錄值」，站群再大幅下修時要先換記錄值，否則線上數字會被判不可信
-//   review_records ＝ 同 repo docs/_data/drug_reviews.json 的 records 筆數
+// 2026-12-06 起由 .github/workflows/txgnn-counts.yml 每天自動同步（scripts/sync-txgnn-counts.mjs，抓法寫在該檔檔頭）：
+//   drug_pages     ＝ 各站 /data/drugs.json 的藥物頁數（只含公開藥物頁，不含 noindex 與轉址頁）
+//   fhir_resources ＝ 各站 /fhir/metadata 的 MedicationKnowledge＋ClinicalUseDefinition（日期記在 fhir_date）
+//                    2026-11-15 起站群只把有公開藥物頁的藥放進 FHIR，所以 MK 數約等於藥物頁數
+//   review_records ＝ 各站公開 repo docs/_data/drug_reviews.json 的 records 筆數
+// 其他設定檔的「約 X 萬」走 src/lib/txgnn-stats.ts，也不要寫死。
 //   basis_zh／basis_short ＝ 各站 /sources/ 頁寫的實際資料依據（不一定是藥監局許可證）
 // 頁面不提四級信心度（very_high／high／medium／low 是內部排序用），只講模型分數與證據等級。
 const nf = (n: number) => n.toLocaleString('en-US');
@@ -30,10 +30,10 @@ const totalReviews = sum('review_records');
 const drugPagesDate = countries[0]?.drug_pages_date ?? '';
 const countsDate = countries[0]?.counts_date ?? '';
 const fhirDate = countries[0]?.fhir_date ?? countsDate;
-// 「約 1.7 萬」這種寫法：四捨五入到千位，以萬為單位
-const wan = (n: number, digits = 1) => `約 ${(n / 10000).toFixed(digits)} 萬`;
-// 這一頁內容最後核對日（JSON-LD dateModified 用）
-const PAGE_MODIFIED = '2026-11-12';
+// 30 站都有查核紀錄檔的那一天（歷史事件，不跟每日同步的 counts_date 走）
+const REVIEWS_ALL_SITES_SINCE = '2026-11-12';
+// 這一頁內容最後核對日（JSON-LD dateModified 用）：文字最後核對日與每日同步的資料日期，取最新的
+const PAGE_MODIFIED = ['2026-11-12', drugPagesDate, fhirDate, countsDate].filter(Boolean).sort().at(-1) ?? '2026-11-12';
 
 const LANG_ZH: Record<string, string> = {
   en: '英文', zh: '中文', ja: '日文', ko: '韓文', ar: '阿拉伯文', de: '德文', ms: '馬來文',
@@ -191,7 +191,7 @@ const galleryOrgUrl = GALLERY_ORG_URL;
 const REPO_EXAMPLES = ['tw', 'us'].map(txgnnSiteBrand);
 // 近期更新：日期取自各站 drug_reviews.json 的 checked 欄位與 repo 的 data-YYYYMMDD tag；查不到日期的寫 date: ''
 const MILESTONES = [
-  { date: countsDate, t: `${countries.length} 站都有公開查核紀錄`, b: `各站 repo 的 drug_reviews.json 合計${wan(totalReviews)}筆，藥物頁上用查核框和查核紀錄表呈現。` },
+  { date: REVIEWS_ALL_SITES_SINCE, t: `${countries.length} 站都有公開查核紀錄`, b: `各站 repo 的 drug_reviews.json 合計${wan(totalReviews)}筆，藥物頁上用查核框和查核紀錄表呈現。` },
   { date: '2026-10-31', t: '查核紀錄擴到多數國家站', b: '這一天起，二十多個國家站陸續開始記錄藥物頁的更正與加註。' },
   { date: '2026-10-03', t: '台灣站開始記錄查核', b: '台灣站第一筆藥物頁查核紀錄，對照食藥署許可證資料。' },
   { date: '', t: '許可證資訊每週自動更新', b: '各站每週依最新的註冊或給付清單資料重算許可證張數與狀態。' },
@@ -480,7 +480,7 @@ const tipAttrs = (code: string) => {
         <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
           <h3 class="text-lg font-bold text-[color:var(--color-ink)]">公開的查核紀錄</h3>
           <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">
-            {countries.length} 站都有藥物頁查核紀錄檔（{countsDate} 起全站）。人工或程式對照各國主管機關資料做的更正與加註，記在各站公開 repo 的 <code class="break-all">docs/_data/drug_reviews.json</code>，藥物頁上用查核框和「查核紀錄」表呈現。{countries.length} 站合計{wan(totalReviews)}筆紀錄（資料日期 {countsDate}）{emptyReviewSites.length > 0 && <>，其中{emptyReviewSites.join('、')}站目前還沒有紀錄</>}。
+            {countries.length} 站都有藥物頁查核紀錄檔（{REVIEWS_ALL_SITES_SINCE} 起全站）。人工或程式對照各國主管機關資料做的更正與加註，記在各站公開 repo 的 <code class="break-all">docs/_data/drug_reviews.json</code>，藥物頁上用查核框和「查核紀錄」表呈現。{countries.length} 站合計{wan(totalReviews)}筆紀錄（資料日期 {countsDate}）{emptyReviewSites.length > 0 && <>，其中{emptyReviewSites.join('、')}站目前還沒有紀錄</>}。
           </p>
         </div>
         <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
@@ -774,6 +774,8 @@ const tipAttrs = (code: string) => {
 </style>
 
 <script>
+  import { parseFhirCounts, mkMatchesPages, countDrugPages } from '../../lib/txgnn-fhir-check.mjs';
+
   // 數字動畫＋即時校正：
   // 1. 先從 0 跑向建置時記錄的值（data-count），讓畫面馬上有東西動
   // 2. 同時抓 30 站的 drugs.json（各站都回 access-control-allow-origin: *），數 drugs 陣列長度
@@ -840,8 +842,9 @@ const tipAttrs = (code: string) => {
   //   drugs：各站 /data/drugs.json 的 drugs 陣列長度
   //   fhir ：各站 /fhir/metadata（CapabilityStatement）裡的 extension
   //          url = FHIR_COUNTS_URL，子 extension MedicationKnowledge／ClinicalUseDefinition（valueInteger）＋countedAt（valueDate）
-  //          只認這個欄位、不解析 description 文字；countedAt 早於官網記錄日、或數字跟記錄值差超過一半，都視為不可信，沿用記錄值
-  const FHIR_COUNTS_URL = 'https://yao.care/fhir/StructureDefinition/txgnn-resource-counts';
+  //          只認這個欄位、不解析 description 文字。以下情況視為不可信、該站沿用記錄值：
+  //          countedAt 早於官網記錄日；MedicationKnowledge 數跟同站即時藥物頁數對不上（規則在 src/lib/txgnn-fhir-check.mjs，與每日同步共用）
+  //          不跟官網記錄值比：記錄值會過時，站群正常成長也會被誤擋（2026-12-06 ch、ar 就是這樣被擋）
   type Site = { cc: string; base: string; n: number; fhir: number };
   const cfgEl = document.getElementById('txgnn-live-sites');
   const cfg = cfgEl ? (JSON.parse(cfgEl.textContent || '{}') as { date: string; fhirDate: string; sites: Site[] }) : null;
@@ -857,26 +860,18 @@ const tipAttrs = (code: string) => {
       clearTimeout(timer);
     }
   };
-  const drugsCount = async (s: Site) => {
-    const d = await getJson(`${s.base}data/drugs.json`);
-    const arr = Array.isArray(d) ? d : d?.drugs;
-    if (!Array.isArray(arr)) throw new Error('bad shape');
-    return arr.length;
+  // 藥物頁數兩個指標都要用（FHIR 拿來對 MK），每站只抓一次
+  const pagesCache = new Map<string, Promise<number>>();
+  const drugsCount = (s: Site) => {
+    if (!pagesCache.has(s.cc)) pagesCache.set(s.cc, getJson(`${s.base}data/drugs.json`).then(countDrugPages));
+    return pagesCache.get(s.cc)!;
   };
-  const isInt = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
   const fhirCount = async (s: Site) => {
-    const d = await getJson(`${s.base}fhir/metadata`);
-    const ext = (d?.extension ?? []).find((e: { url?: string }) => e?.url === FHIR_COUNTS_URL);
-    if (!ext) throw new Error('no counts extension');
-    const sub = (k: string) => (ext.extension ?? []).find((e: { url?: string }) => e?.url === k);
-    const mk = sub('MedicationKnowledge')?.valueInteger;
-    const cud = sub('ClinicalUseDefinition')?.valueInteger;
-    const at = sub('countedAt')?.valueDate;
-    if (!isInt(mk) || !isInt(cud) || typeof at !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(at)) throw new Error('bad counts');
-    if (cfg && at < cfg.fhirDate) throw new Error(`stale ${at}`);
-    const n = mk + cud;
-    if (s.fhir > 0 && Math.abs(n - s.fhir) > s.fhir * 0.5) throw new Error(`out of range ${n} vs ${s.fhir}`);
-    return n;
+    const { mk, cud, countedAt } = parseFhirCounts(await getJson(`${s.base}fhir/metadata`));
+    if (cfg && countedAt < cfg.fhirDate) throw new Error(`stale ${countedAt}`);
+    const pages = await drugsCount(s).catch(() => s.n);
+    if (!mkMatchesPages(mk, pages)) throw new Error(`MedicationKnowledge ${mk} vs 藥物頁 ${pages}`);
+    return mk + cud;
   };
 
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });

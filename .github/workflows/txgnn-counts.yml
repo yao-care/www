@@ -1,0 +1,51 @@
+name: Sync TxGNN site counts
+
+# 每天把 TxGNN 30 站的藥物頁數、FHIR 資源數、查核紀錄筆數同步進 src/data/txgnn-countries.json（2026-12-06 新增）。
+# 數字有變 → commit、觸發網站部署；介紹頁、llms.txt 與各設定檔的「約 X 萬」都從這份算。
+# 任一站抓失敗或 FHIR 數跟藥物頁數對不上，該指標這次整批不更新，原因寫在這個流程的警告裡。
+# 想馬上同步：Actions → Sync TxGNN site counts → Run workflow。
+
+on:
+  schedule:
+    - cron: '43 2 * * *'   # 每天 UTC 02:43（台北 10:43）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: txgnn-counts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 抓 30 站數字
+        run: node scripts/sync-txgnn-counts.mjs
+      - name: 有變化就 commit 並觸發部署
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/data/txgnn-countries.json; then
+            echo "TxGNN 各站數字沒有變化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/txgnn-countries.json
+          git commit -m "chore(txgnn): 同步各站藥物頁、FHIR 資源與查核紀錄數"
+          # 主機排程也會推 main，先 rebase 再推
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push origin HEAD:main && break
+            sleep 10
+          done
+          # 用 GITHUB_TOKEN 推的 commit 不會自動觸發其他 workflow，所以手動叫部署
+          gh workflow run pages.yml --ref main

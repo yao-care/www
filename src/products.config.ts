@@ -1,4 +1,5 @@
 import { TXGNN_GALLERY_APPS } from './lib/smart-gallery';
+import { TXGNN_SITE_COUNT, TXGNN_DRUG_PAGES_WAN, TXGNN_DRUG_PAGES_DATE } from './lib/txgnn-stats';
 // Products & categories configuration
 // 三大分類：智慧醫療 / AI 系統 / 數位行銷
 // 替代舊的 works.config.ts；舊檔在所有頁面遷移後刪除。
@@ -214,7 +215,7 @@ export const PRODUCTS: readonly Product[] = [
     title: 'TxGNN 老藥新用',
     tagline: '老藥是否還有其他用途，TxGNN 用 AI 對 30 個國家與地區的藥品清單預測候選，原始碼開源（台灣站 TwTxGNN）',
     description:
-      'TxGNN 老藥新用：用哈佛 Zitnik Lab 的 AI 模型預測已上市藥物的新適應症，附 PubMed 與臨床試驗證據及 L1 到 L5 證據等級。30 國站約 1.7 萬份藥物報告（2026-11-12），支援 SMART on FHIR 標準，可在支援 SMART 的 EHR 中啟動，原始碼開源。',
+      `TxGNN 老藥新用：用哈佛 Zitnik Lab 的 AI 模型預測已上市藥物的新適應症，附 PubMed 與臨床試驗證據及 L1 到 L5 證據等級。${TXGNN_SITE_COUNT} 國站${TXGNN_DRUG_PAGES_WAN}份藥物報告（${TXGNN_DRUG_PAGES_DATE}），支援 SMART on FHIR 標準，可在支援 SMART 的 EHR 中啟動，原始碼開源。`,
     alternateNames: [
       'TwTxGNN',
       'TwTxGNN 老藥新用驗證報告',
@@ -227,7 +228,7 @@ export const PRODUCTS: readonly Product[] = [
     cardKicker: '醫療 AI · 開源 · 國際上架',
     cardBullets: [
       '30 個國家與地區、17 種語言',
-      '約 1.7 萬份藥物報告（2026-11-12），附證據等級',
+      `${TXGNN_DRUG_PAGES_WAN}份藥物報告（${TXGNN_DRUG_PAGES_DATE}），附證據等級`,
       '支援 SMART on FHIR，30 站 repo 公開',
     ],
     externalUrl: 'https://twtxgnn.yao.care/',

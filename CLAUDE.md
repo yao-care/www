@@ -423,6 +423,11 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 - 鐵則：已查證數字與來源連結不可亂改；新增事實先查權威來源；文風禁 AI 味（比照 style-guide 精神）
 - 改完推 main 上線（GitHub Actions 部署後會自動對內容有變的頁送 IndexNow）
 
+### TxGNN 站群數字（2026-12-06 起每日自動同步）
+- **資料**：`src/data/txgnn-countries.json` 的 `drug_pages`／`fhir_resources`／`review_records` 與三個日期，由 `.github/workflows/txgnn-counts.yml`（台北 10:43）跑 `scripts/sync-txgnn-counts.mjs` 從 30 站線上抓；有變才 commit 並觸發部署。手動：`node scripts/sync-txgnn-counts.mjs`（`--check` 只比對）。任一站抓失敗或不可信，該指標整批不更新（日期全站共用），原因寫在 Actions 警告。
+- **文案不要寫死「約 X 萬」或統計日期**：一律從 `src/lib/txgnn-stats.ts` 取（products／seo／glossary／topics／news 五個設定檔已改）。寫死的話同步後文字會跟數字對不上。
+- **FHIR 可信度規則**在 `src/lib/txgnn-fhir-check.mjs`，介紹頁即時校正與每日同步共用：MedicationKnowledge 數要跟同站公開藥物頁數差 10% 或 10 筆以內（站群 2026-11-15 起只把有公開藥物頁的藥放進 FHIR）。⚠ 不要改回「跟官網記錄值比」：記錄值會過時，站群正常成長也會被誤擋（2026-12-06 ch 617→4,147、ar 1,043→2,158 就這樣被擋）。
+
 ### RSS 訂閱源（2026-07-28）
 產線每天餵新動態進 `/topics/`，但**訪客沒有「追蹤」的方法**——只能自己回來看。補了兩支 feed（build 時由 endpoint 產出靜態 XML，無執行期成本）：
 

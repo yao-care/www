@@ -3,6 +3,7 @@
 //  - ORG_SAME_AS: Organization.sameAs（所有官方據點 + 產品子網域 + repo）
 //  - PRODUCT_FAQS: 各產品 FAQ（同時渲染為可見區塊與 FAQPage schema）
 import { TXGNN_GALLERY_SENTENCE } from './lib/smart-gallery';
+import { TXGNN_SITE_COUNT, TXGNN_DRUG_PAGES, TXGNN_DRUG_PAGES_WAN, TXGNN_DRUG_PAGES_DATE } from './lib/txgnn-stats';
 import { PRODUCTS, LINE_PERSONAL, LINE_TEAM, type ProductSlug } from './products.config';
 import { SITE } from './site.config';
 
@@ -244,7 +245,7 @@ export const PRODUCT_FAQS: Partial<Record<ProductSlug, readonly Faq[]>> = {
     { q: '預測有證據佐證嗎？', a: '每個藥取模型分數 0.99 以上的前 10 個預測，去 PubMed 和 ClinicalTrials.gov 找研究，標上 L1 到 L5 證據等級。有些找得到第三期試驗，有些只有模型分數，頁面照實標。' },
     { q: '能跟醫院系統整合嗎？', a: `可以。TxGNN 支援 SMART on FHIR 標準，可在支援 SMART 的 EHR 中啟動，醫師能看到病人用藥的潛在新適應症。目前${TXGNN_GALLERY_SENTENCE}（apps.smarthealthit.org，搜尋「藥提醒科技有限公司」）。` },
     { q: '一般民眾可以查嗎？', a: '可以，各國站都公開。但預測只是研究參考，不是醫療建議；請與醫師討論，不要自行開始、停止或更換用藥。' },
-    { q: '涵蓋多少藥物？分數代表什麼？', a: '30 站合計約 1.7 萬份公開藥物報告頁（2026-11-12 統計，精確數 17,184），17 種語言。模型分數（0 到 1）是模型覺得像不像，證據等級（L1 到 L5）是研究有多強，分數高不代表有效。' },
+    { q: '涵蓋多少藥物？分數代表什麼？', a: `${TXGNN_SITE_COUNT} 站合計${TXGNN_DRUG_PAGES_WAN}份公開藥物報告頁（${TXGNN_DRUG_PAGES_DATE} 統計，精確數 ${TXGNN_DRUG_PAGES.toLocaleString('en-US')}），17 種語言。模型分數（0 到 1）是模型覺得像不像，證據等級（L1 到 L5）是研究有多強，分數高不代表有效。` },
     { q: '為什麼各國的結果不同？', a: '每國核准的藥和適應症不同，同一個藥在這國算新用途，在別國可能早已核准，所以每站接該國的藥品註冊或給付清單資料來判斷。模型、文獻來源和證據等級方法各國共用。' },
     { q: '藥物頁寫錯了怎麼辦？', a: '各站對照主管機關資料做的更正與加註，公開記在各站 repo 的 docs/_data/drug_reviews.json，30 站合計約 1.2 萬筆（2026-11-12）。基本事實照主管機關資料更正；模型預測原文不刪不改，只加註；證據等級只能經重審改變，原等級留在紀錄裡。' },
     { q: '證據等級是什麼意思？', a: 'L1 多個第三期試驗或系統性回顧；L2 一個隨機對照試驗或多個第二期試驗；L3 觀察性研究；L4 動物、細胞實驗或個案報告；L5 只有模型預測。' },

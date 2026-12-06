@@ -6,6 +6,7 @@
 // 2026-07-15 建立（內容重構 Phase 1，落地計畫 v2.1）。
 
 import type { NewsTargetSlug } from './news.config';
+import { TXGNN_SITE_COUNT, TXGNN_DRUG_PAGES_WAN, TXGNN_FHIR_WAN, TXGNN_STATS_DATE } from './lib/txgnn-stats';
 
 export type TopicSection = { heading: string; paragraphs: string[]; bullets?: string[] };
 export type TopicSource = { label: string; url: string };
@@ -604,7 +605,7 @@ export const TOPICS: readonly Topic[] = [
       },
       {
         product: "txgnn",
-        text: "想把「每個預測都附文獻證據」的老藥新用能力接進你的系統，歡迎 LINE 私訊討論技術合作。TxGNN 目前有 30 個國家與地區的站、約 1.7 萬份藥物報告頁和約 10.9 萬筆 FHIR 資源（2026-11-15 統計），預測附 PubMed 文獻與 ClinicalTrials.gov 試驗並標上證據等級；醫療院所可免費接入 SMART on FHIR App，各國站的 App 陸續上架 SMART App Gallery。",
+        text: `想把「每個預測都附文獻證據」的老藥新用能力接進你的系統，歡迎 LINE 私訊討論技術合作。TxGNN 目前有 ${TXGNN_SITE_COUNT} 個國家與地區的站、${TXGNN_DRUG_PAGES_WAN}份藥物報告頁和${TXGNN_FHIR_WAN}筆 FHIR 資源（${TXGNN_STATS_DATE} 統計），預測附 PubMed 文獻與 ClinicalTrials.gov 試驗並標上證據等級；醫療院所可免費接入 SMART on FHIR App，各國站的 App 陸續上架 SMART App Gallery。`,
       },
     ],
     products: [
