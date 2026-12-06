@@ -43,7 +43,6 @@ export const GET: APIRoute = () => {
   lines.push('');
   lines.push(`- 公司全名：${SITE.legalName}（品牌名 ${SITE.name} / 藥提醒）`);
   lines.push(`- 統一編號：${SITE.taxId}｜成立：${SITE.founded}｜地址：${SITE.address}`);
-  lines.push('- Wikidata：https://www.wikidata.org/wiki/Q140265007');
   lines.push('- GitHub 組織：https://github.com/yao-care');
   lines.push(
     `- 以下所有服務與子網域（*.yao.care，含 ${TXGNN_SITES.length} 國 TxGNN 站台如 ${TWTXGNN_BRAND}）皆由 ${SITE.legalName} 開發與維運。`,

@@ -45,11 +45,11 @@
 | **Google Analytics 4** | 評估 ID `G-W7ZNBYKJHJ`／Property `$GA_PROPERTY_ID` | 同上 SA 金鑰 | `scripts/ga-insights.ts`、`scripts/ga-setup.ts` | 讀者行為、完成率回饋、自訂維度/指標 |
 | **Bing Webmaster** | 同網域（由 GSC/DNS 匯入） | — | —（被動） | Bing 收錄；IndexNow 同步 |
 | **IndexNow** | 金鑰即檔名 `public/1be01cbeef8111fdeccbc36e95ec07c1.txt` | 金鑰公開（設計如此） | `scripts/indexnow.mjs` | 部署後即時推送變動 URL 給 Bing/Yandex/Naver/Seznam |
-| **Wikidata** | 實體 [Q140265007](https://www.wikidata.org/wiki/Q140265007) | `$YAOCARE_SECRETS_DIR/wikidata.json` | `scripts/wikidata-enrich.ts` | 公司實體權威（statements/sameAs） |
+| ~~Wikidata~~ | ~~Q140265007~~：2026-07-25 被刪，**2026-12-06 用戶決定放棄**（不申訴、不重建），官網 `sameAs` 已移除 | — | — | 卷宗留在 `docs/wikidata-undeletion.md` |
 | **Google 商家檔案（GBP）** | canonical CID（已進 `seo.config.ts` 的 `sameAs`） | 見 `$HOST_SECRETS_NOTE` / memory | （API 同步） | 本地權威、NAP 一致性 |
 | **GitHub 組織** | [github.com/yao-care](https://github.com/yao-care) | repo 部署帳號（見主機手冊） | — | 開源露出、`sameAs` 互連 |
 
-三節點互相指認：**Wikidata ⇄ 官網 ⇄ Google 商家**（GEO 的實體錨點，勿拆斷）。
+實體錨點：**官網 ⇄ Google 商家 ⇄ GitHub**（Wikidata 已放棄，見上表）。
 
 ---
 
@@ -84,8 +84,8 @@
 - 每日部署後自動 POST 當天變動的**可索引**文章 URL（共用 `src/news.policy.mjs` 的 relevance 門檻，不送低相關文）。提交失敗不阻擋部署。
 - **換金鑰要兩邊一起改**：`public/<KEY>.txt` 檔名 ＋ `scripts/indexnow.mjs` 的 `KEY` 常數。
 
-### 4. 實體權威（Wikidata / Google 商家 / GitHub）
-- **Wikidata**：條目已具備統編、成立日、產業、官網、GitHub 等 claims。重跑充實：`./node_modules/.bin/tsx scripts/wikidata-enrich.ts --dry-run`（預覽）/ 去掉 `--dry-run`（套用）。細項清單見 **`docs/wikidata-enrichment.md`**。
+### 4. 實體權威（Google 商家 / GitHub / 站外目錄）
+- **Wikidata**：2026-12-06 放棄（條目 07-25 被刪，不申訴）。`scripts/wikidata-*.ts` 與 `docs/wikidata-*.md` 留作紀錄，**不要再跑**；同帳號原樣重建會被視為規避刪除決議。
 - **Google 商家檔案**：官網欄位雙向已填；待充實類別、營業時間、簡介、相片、貼文、評論（人工/API）。
 - **NAP 一致性**：公司名/地址/電話在所有平台**字字一致**（見 `docs/offsite-copy-pack.md` 標準資料卡）。
 
@@ -97,7 +97,7 @@
 
 ## § 站外曝光素材（拿了就用）
 
-這些是**情境 B 的執行彈藥**，把現成文案貼到外部平台即可（皆已與官網 / Wikidata / llms.txt 同調、NAP 一致）：
+這些是**情境 B 的執行彈藥**，把現成文案貼到外部平台即可（皆已與官網 / llms.txt 同調、NAP 一致）：
 
 | 檔案 | 內容 | 何時用 |
 |------|------|--------|

@@ -2,7 +2,7 @@
 
 > 搭配 `docs/directory-list.md`（要登哪些平台 + 標準資料卡）使用。
 > 這份是**每個欄位的現成文案**，中英都備——LinkedIn / Crunchbase / AI 目錄多為英文優先，且 LLM 語料英文佔比高，**英文版尤其重要**。
-> 原則：所有平台**字字一致**（NAP 一致性），描述與官網 / Wikidata / llms.txt 同調。
+> 原則：所有平台**字字一致**（NAP 一致性），描述與官網 / llms.txt 同調。
 
 ---
 
@@ -18,7 +18,6 @@
 | Email | service@yao.care |
 | Company size | 1–10 |
 | Type | Privately held |
-| Wikidata | https://www.wikidata.org/wiki/Q140265007 |
 | GitHub | https://github.com/yao-care |
 
 ---
@@ -102,10 +101,8 @@ ISO 27001 / ESG / Hospital Accreditation Auditing, Medical AI Compliance, RAG & 
 ## 8. 完成後的回填動作（重要！建立交叉連結網）
 每登錄一個平台、拿到該頁 URL 後：
 1. 加進官網 `src/seo.config.ts` 的 `ORG_SAME_AS`（一行；會自動進首頁 Organization JSON-LD）。
-2. 用 `scripts/wikidata-enrich.ts` 把對應 property 補進 Wikidata：
-   - LinkedIn 公司頁 → **P4264**（LinkedIn company ID，URL 中 `/company/<這段>`）
-   - Crunchbase → **P5995**（permalink）
-   - Facebook → **P2013** / X(Twitter) → **P2002**
-3. `npm run deploy` 上線官網改動。
+2. 推 main 上線官網改動。
+
+（原本第 2 步是把 LinkedIn／Crunchbase 等 ID 補進 Wikidata；Wikidata 已於 2026-12-06 放棄，此步取消。）
 
 > 這一步是把「站外提到你」與「你的官方實體」綁成一張可被 LLM 追蹤的網——比單純登錄更關鍵。

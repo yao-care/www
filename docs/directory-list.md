@@ -26,8 +26,8 @@
 - [ ] **數位時代 / INSIDE / iThome 等媒體投稿** — 投稿即帶官網連結（與新聞稿搭配）。
 
 ## 注意事項
-- **NAP 一致**：公司名、地址、電話/聯絡在所有平台必須**字字一致**（與 Google 商家、Wikidata 相同），否則實體比對會打折。
-- 能填「官網」「Wikidata」「LinkedIn」欄位的就填，建立交叉連結網。
+- **NAP 一致**：公司名、地址、電話/聯絡在所有平台必須**字字一致**（與 Google 商家相同），否則實體比對會打折。
+- 能填「官網」「LinkedIn」「GitHub」欄位的就填，建立交叉連結網。
 - 申請後把該頁網址回報，可考慮加進官網 `sameAs`（`src/seo.config.ts` 的 `ORG_SAME_AS`，一行即可）。
 
 ---
@@ -44,6 +44,5 @@
 Email：service@yao.care
 LINE：https://lin.ee/1F7s4pP
 GitHub：https://github.com/yao-care
-Wikidata：https://www.wikidata.org/wiki/Q140265007
 一句話簡介：用 AI 與自動化把硬問題變成可重複的系統，橫跨智慧醫療、AI 系統、高齡友善、數位行銷四條業務線。
 ```

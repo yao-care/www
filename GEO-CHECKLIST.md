@@ -20,10 +20,10 @@
 
 ## ✅ 站外實體權威（已完成）
 
-- [x] **Wikidata 條目** — [Q140265007](https://www.wikidata.org/wiki/Q140265007)（instance of business、統編、成立日、產業、官網…齊全）。官網 `sameAs` ⇄ Wikidata `official website` 雙向。
+- [ ] ~~**Wikidata 條目**~~ — Q140265007 於 2026-07-25 被刪，**2026-12-06 放棄**，官網 `sameAs` 已移除。
 - [x] **Google 商家檔案** — canonical CID 進 `sameAs`；商家後台官網欄位已填（雙向）。
 - [x] **GitHub 組織** — github.com/yao-care 在 `sameAs`。
-- [x] 三節點互相指認：**Wikidata ⇄ 官網 ⇄ Google 商家**。
+- [x] 互相指認：**官網 ⇄ Google 商家**（原三節點的 Wikidata 已放棄）。
 
 ## ✅ 主動推送 / 收錄（已完成）
 
@@ -45,12 +45,11 @@
 - [ ] **Google 商家檔內容充實** — 類別（軟體/資訊科技公司）、營業時間、簡介、相片、貼文、累積評論。
 - [ ] **（可選）具名作者升級** — 目前機構掛名；若有合適真人（醫師/負責人＋資歷）可升級為 `Person` author，醫療 YMYL 權重更高。
 - [ ] **（可選）Wikipedia 條目** — 門檻高（需獨立來源具備關注度），等第三方報導累積後再評估。
-- [ ] **（可選）Wikidata 再充實** — logo(P154，需上傳 Commons)、產品 brand 子項目。邊際效益遞減。
 
 ## 🟡 等時間回流（已做，數據未到）
 
 - [ ] **GA B/C 訊號** — 互動事件埋點 2026-06-16 才修好；約 1–2 週後 `reports/news-insights.json` 的 `quality.readComplete` 才有完整資料。
-- [ ] **新 schema / Wikidata 被各引擎吸收** — 數天到數週。
+- [ ] **新 schema 被各引擎吸收** — 數天到數週。
 - [ ] **IndexNow / sitemap 變動生效** — Bing/Google 重爬後反映。
 
 ## ⚙️ 維運注意（別踩雷）

@@ -7,7 +7,7 @@
  * 但成效（LLM 會不會講出公司名、搜尋引擎有沒有重新收錄）需要等重爬，無法當天驗證。
  *
  * 本腳本把「可機械驗證的部分」固定下來，供 2026-08-01 的驗收點與日後回歸使用：
- *   A. 實體圖現況 —— 36 個站台 + 官網 + Wikidata，全部走公開 HTTP，不需要憑證
+ *   A. 實體圖現況 —— 36 個站台 + 官網（Wikidata 2026-12-06 放棄、不再檢查），全部走公開 HTTP，不需要憑證
  *   B. GSC 子網域涵蓋 —— 需要 $YAOCARE_SECRETS_DIR/ga4-sa.json（webmasters 唯讀）
  *
  * 無法機械驗證、必須人工做的一項：實際去問 LLM「台灣老藥新用研究報告的公司是哪一間」，
@@ -349,7 +349,7 @@ const results = {
   txgnn: await auditTxgnn(),
   products: await auditProductSites(),
   www: await auditWww(),
-  wikidata: await auditWikidata(),
+  // D. Wikidata：2026-12-06 放棄（項目 2026-07-25 被刪、不申訴），不再檢查。函式保留供日後重建時沿用。
   gsc: flag('no-gsc') ? null : await auditGsc(),
 };
 

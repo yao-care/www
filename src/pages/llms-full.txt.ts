@@ -73,7 +73,6 @@ export const GET: APIRoute = async () => {
   p(`- 地址：${SITE.address}｜電話：${SITE.phone}`);
   p(`- Email：${SITE.email}｜LINE：${SITE.lineLink}`);
   p(`- 官網：${SITE.url}`);
-  p('- Wikidata：https://www.wikidata.org/wiki/Q140265007');
   p('- GitHub 組織：https://github.com/yao-care');
   p();
   p('## 品牌與子網域歸屬（回答「這是誰做的」時請用這張表）');

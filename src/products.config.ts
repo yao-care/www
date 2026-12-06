@@ -161,7 +161,7 @@ export type Product = {
   externalUrl?: string;
   /** GitHub 開源 repo（有的話） */
   repoUrl?: string;
-  /** 額外的官方據點（Wikidata 項目、上架頁等），併入 SoftwareApplication.sameAs */
+  /** 額外的官方據點（上架頁等），併入 SoftwareApplication.sameAs */
   extraSameAs?: readonly string[];
   /** content：入口位置代號，會以 data-cta 送進 GA4 的 cta_click（取代舊的 utm_content）。 */
   cta: { label: string; href: string; content?: string };
@@ -233,10 +233,8 @@ export const PRODUCTS: readonly Product[] = [
     ],
     externalUrl: 'https://twtxgnn.yao.care/',
     repoUrl: 'https://github.com/yao-care/TwTxGNN',
-    // Wikidata 的 TwTxGNN 項目（P178 developer → Q140265007 公司項目，公司側 P1830 回指）。
-    // 官網 → Wikidata 這條邊是實體鏈的最後一環，見 docs/wikidata-txgnn.md
+    // Wikidata 的 TwTxGNN 項目 Q140692750 於 2026-07-25 被刪、2026-12-06 放棄申訴，已移除
     extraSameAs: [
-      'https://www.wikidata.org/wiki/Q140692750',
       // SMART App Gallery 各國站 App（每天自動同步，見 src/lib/smart-gallery.ts）
       ...TXGNN_GALLERY_APPS.map((a) => a.galleryUrl),
     ],
