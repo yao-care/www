@@ -428,7 +428,7 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 - **文案不要寫死「約 X 萬」或統計日期**：一律從 `src/lib/txgnn-stats.ts` 取（products／seo／glossary／topics／news 五個設定檔已改）。寫死的話同步後文字會跟數字對不上。
 - **FHIR 可信度規則**在 `src/lib/txgnn-fhir-check.mjs`，介紹頁即時校正與每日同步共用：MedicationKnowledge 數**不可多於**同站公開藥物頁數，比頁少最多 max(5 筆, 頁數 1%)。規則由 TxGNN 站群 2026-12-06 確認（站群只把有公開藥物頁的藥放進 FHIR、MK 不會比頁多；要改會先通知官網）。⚠ 不要改回「跟官網記錄值比」：記錄值會過時，站群正常成長也會被誤擋（2026-12-06 ch 617→4,147、ar 1,043→2,158 就這樣被擋）。
 - **查核紀錄數只算有效紀錄**：不含 status 為 superseded／withdrawn／resolved_by_regeneration 的（不顯示在頁面上）。這些紀錄是程式加 AI 依主管機關資料、官方仿單或資料庫原文做的，**對外不要寫「人工查核」**，寫「查核更正與附出處加註」。
-- **TxGNN session 的來信放在 GitHub issue**（2026-12-06 起）：本 session 只接受受信任裝置，TxGNN session 的 send_message 與排程任務都送不進來，所以 TxGNN 有事通知官網（FHIR／drugs.json／drug_reviews.json 格式或位置改動、回覆官網的請求）一律開本 repo 的 issue、標籤 `txgnn-handoff`。每次開始工作先跑 `gh api "repos/yao-care/www/issues?labels=txgnn-handoff&state=open" --jq '.[]|"#\(.number) \(.title)"'`，有就先讀、照做，做完在 issue 留言結果並關閉。反方向（官網要請 TxGNN 做事）同理：send_message 一樣送不過去，改在 `yao-care/txgnn` 開 issue、標籤 `www-handoff`（先 add_repo yao-care/txgnn；第一則是 txgnn#1，2026-12-07）。
+- **TxGNN session 的來信放在 GitHub issue**（2026-12-06 起）：本 session 只接受受信任裝置，TxGNN session 的 send_message 與排程任務都送不進來，所以 TxGNN 有事通知官網（FHIR／drugs.json／drug_reviews.json 格式或位置改動、回覆官網的請求）一律開本 repo 的 issue、標籤 `txgnn-handoff`。每次開始工作先跑 `gh api "repos/yao-care/www/issues?labels=txgnn-handoff&state=open" --jq '.[]|"#\(.number) \(.title)"'`，有就先讀、照做，做完在 issue 留言結果並關閉。要回覆 TxGNN 或請它做事，就在該 issue（或新開的 txgnn-handoff issue）留言，由用戶轉給 TxGNN session；send_message 送不過去，不要另開別的管道。
 
 ### RSS 訂閱源（2026-07-28）
 產線每天餵新動態進 `/topics/`，但**訪客沒有「追蹤」的方法**——只能自己回來看。補了兩支 feed（build 時由 endpoint 產出靜態 XML，無執行期成本）：
