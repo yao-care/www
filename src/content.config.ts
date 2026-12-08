@@ -1,7 +1,17 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Astro 6 起拿掉舊版 type: 'data' 集合，改用 glob loader。
+// generateId 保留舊版的 id（相對路徑去副檔名，例如 "yaocare/abc123"），路由與 sitemap 都依賴它。
+const dataGlob = (base: string) => glob({
+  pattern: '**/*.json',
+  base,
+  generateId: ({ entry }) => entry.replace(/\.json$/, ''),
+});
 
 const news = defineCollection({
-  type: 'data',
+  loader: dataGlob('./src/content/news'),
   schema: z.object({
     target: z.enum(['yaocare', 'huatuo', 'txgnn', 'func', 'geri', 'pedi', 'intel', 'siqc', 'triz', 'goalkeeper', 'sign', 'marketing']),
     title: z.string(),
@@ -28,7 +38,7 @@ const news = defineCollection({
 // 主題動態（內容重構 Phase 2，2026-07-15）：新聞不再各自成頁，改為掛在主題頁的「近期動態」。
 // 初始批次由既有 news 語料回填（takeaway=newsBrief）；之後由 fetch-news.ts feed 模式每日寫入。
 const topicFeed = defineCollection({
-  type: 'data',
+  loader: dataGlob('./src/content/topicFeed'),
   schema: z.object({
     topic: z.enum([
       'medication-safety', 'elder-care-frailty', 'child-development',

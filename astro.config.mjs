@@ -68,6 +68,8 @@ if (fs.existsSync(FEED_DIR)) {
 export default defineConfig({
   site: 'https://www.yao.care',
   trailingSlash: 'ignore',
+  // Astro 7 把預設改成 'jsx'，行內元素之間的空白會被吃掉、改到正文；維持舊行為。
+  compressHTML: true,
   build: { format: 'directory' },
   integrations: [
     sitemap({
