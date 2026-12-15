@@ -28,6 +28,9 @@ export type Topic = {
   products: NewsTargetSlug[];
   /** 對應的原 news target（存量遷移與動態 feed 路由用） */
   newsTargets: NewsTargetSlug[];
+  /** 跨主題的「深入閱讀」：topic 欄位是單選，掛在別的主題下、但本頁讀者也該看的指南／名詞 slug */
+  extraGuides?: string[];
+  extraTerms?: string[];
 };
 
 export const TOPICS: readonly Topic[] = [
@@ -965,6 +968,8 @@ export const TOPICS: readonly Topic[] = [
   },
   {
     slug: "healthcare-marketing-compliance",
+    extraGuides: ["medical-ai-content-compliance"],
+    extraTerms: ["genai-medical-guidance"],
     title: "醫療數位行銷與廣告法規",
     lens: "信譽比金貴，罰款是最貴的學費",
     answerFirst: "信譽比金貴，罰款是天下最貴的學費。健康類廣告分屬四部法：醫療機構歸醫療法、藥品歸藥事法、食品歸食安法、化粧品歸化粧品法；先確認歸屬再寫文案，罰鍰級距差可達百倍。",
