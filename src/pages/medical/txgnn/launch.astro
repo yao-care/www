@@ -5,6 +5,11 @@
 // 選過的國家存在瀏覽器 localStorage（txgnn-country），下次排在最上面。轉址目標只來自 txgnn-countries.json，不接受外部網址。
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import countries from '../../../data/txgnn-countries.json';
+import i18n from '../../../data/txgnn-launch-i18n.json';
+// 介面文字依瀏覽器語言切換（2026-12-19）：17 種語言＝30 站用到的語言；沒有的顯示英文。
+// 伺服器輸出一律英文（爬蟲與 Gallery 審核看到的版本），瀏覽器端再換字；國名、語言名用 Intl.DisplayNames 在地化。
+const i18nJson = JSON.stringify(i18n).replace(/</g, '\\u003c');
+const uiLangs = Object.entries(i18n).map(([code, t]) => ({ code, name: (t as { name: string }).name }));
 
 const LANG_EN: Record<string, string> = {
   en: 'English', zh: 'Traditional Chinese', ja: 'Japanese', ko: 'Korean', ar: 'Arabic', de: 'German',
@@ -18,6 +23,7 @@ const rows = [...countries]
   .sort((a, b) => a.en.localeCompare(b.en))
   .map((c) => ({
     iso2: c.iso2,
+    langs: [...new Set((c.langs ?? []).map((t) => t.split('-')[0].toLowerCase()))].join(','),
     country: c.en,
     local: c.zh,
     version: c.version,
@@ -35,7 +41,13 @@ const description =
 <BaseLayout title={title} description={description} lang="en">
   <main class="mx-auto max-w-4xl px-4 py-10">
     <h1 class="font-bold text-[length:var(--text-3xl)] text-[color:var(--color-ink)]">yao.care: Drug Repurposing Explorer</h1>
-    <p class="mt-3 text-[length:var(--text-lg)] text-[color:var(--color-ink-soft)]">
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <label id="t-ui" for="ui-lang" class="text-[length:var(--text-sm)] text-[color:var(--color-ink-soft)]">Display language</label>
+      <select id="ui-lang" class="rounded-lg border border-[color:var(--color-line)] px-3 py-1 text-[length:var(--text-sm)]">
+        {uiLangs.map((l) => <option value={l.code} selected={l.code === 'en'}>{l.name}</option>)}
+      </select>
+    </div>
+    <p id="t-intro" class="mt-3 text-[length:var(--text-lg)] text-[color:var(--color-ink-soft)]">
       Predictions come from the TxGNN model published by the Zitnik Lab at Harvard Medical School; this app is built and
       maintained by yao.care. Choose your country. Each country version is built on that country's official medicine data, covers the medicines on
       that list, and shows each medicine's local licence, registration or reimbursement status.
@@ -46,11 +58,11 @@ const description =
     </p>
 
     <div id="remembered" class="mt-6" data-collapsed>
-      <p class="text-[length:var(--text-base)] text-[color:var(--color-ink-soft)]">Your last choice:</p>
+      <p id="t-last" class="text-[length:var(--text-base)] text-[color:var(--color-ink-soft)]">Your last choice:</p>
       <a id="remembered-link" class="btn-brand mt-2 inline-block" href="#"></a>
     </div>
 
-    <label for="country-search" class="mt-8 block text-[length:var(--text-base)] font-semibold">Find your country</label>
+    <label id="t-find" for="country-search" class="mt-8 block text-[length:var(--text-base)] font-semibold">Find your country</label>
     <input id="country-search" type="search" autocomplete="off" placeholder="Type a country name"
       class="mt-2 w-full rounded-lg border border-[color:var(--color-line)] px-4 py-3 text-[length:var(--text-base)]" />
 
@@ -59,7 +71,7 @@ const description =
         <li class="country py-4" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
           <div class="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <span class="font-semibold text-[length:var(--text-lg)]">{r.country}</span>
+              <span class="cname font-semibold text-[length:var(--text-lg)]" data-en={r.country}>{r.country}</span>
               <span class="ml-2 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">{r.version}</span>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -68,13 +80,13 @@ const description =
             </div>
           </div>
           <p class="mt-1 text-[length:var(--text-sm)] text-[color:var(--color-ink-soft)]">
-            Data: {r.basis}. Language: {r.lang}.
+            <span class="t-data">Data</span>: {r.basis}. <span class="t-lang">Language</span>: <span class="langs" data-langs={r.langs}>{r.lang}</span>.
           </p>
         </li>
       ))}
     </ul>
 
-    <p class="mt-8 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">
+    <p id="t-disc" class="mt-8 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">
       For research reference only. The predictions are not medical advice and every drug repurposing candidate needs clinical
       validation. Developed by <a class="underline" href="/medical/txgnn/">yao.care</a>.
     </p>
@@ -83,6 +95,7 @@ const description =
   <style is:inline>
     [data-collapsed] { display: none; }
   </style>
+  <script type="application/json" id="launch-i18n" set:html={i18nJson} />
   <script is:inline>
     (function () {
       var KEY = 'txgnn-country';
@@ -124,7 +137,7 @@ const description =
           var pick = item.querySelector('a.pick');
           var link = document.getElementById('remembered-link');
           link.href = pick.href;
-          link.textContent = 'Open ' + item.querySelector('.font-semibold').textContent;
+          link.setAttribute('data-iso', saved);
           link.addEventListener('click', function () { try { localStorage.setItem(KEY, saved); } catch (e) {} });
           document.getElementById('remembered').removeAttribute('data-collapsed');
           var list = document.getElementById('country-list');
@@ -132,14 +145,97 @@ const description =
         }
       }
 
+      // ---- 介面語言 ----
+      var T = JSON.parse(document.getElementById('launch-i18n').textContent);
+      var LKEY = 'txgnn-lang';
+      var INTL = { zh: 'zh-Hant-TW', no: 'nb' };
+      function norm(tag) {
+        var b = String(tag || '').toLowerCase().split('-')[0];
+        if (b === 'nb' || b === 'nn') b = 'no';
+        return T[b] ? b : null;
+      }
+      function detect() {
+        var p = norm(q.get('lang'));
+        if (p) return p;
+        try { var st = norm(localStorage.getItem(LKEY)); if (st) return st; } catch (e) {}
+        var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+        for (var i = 0; i < tags.length; i++) { var n = norm(tags[i]); if (n) return n; }
+        return 'en';
+      }
+      function dn(loc, type) { try { return new Intl.DisplayNames([loc], { type: type }); } catch (e) { return null; } }
+      function region(iso) { return iso === 'uk' ? 'GB' : iso.toUpperCase(); }
+      function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+      function apply(code) {
+        var t = T[code] || T.en;
+        var loc = INTL[code] || code;
+        document.documentElement.lang = code === 'zh' ? 'zh-Hant' : code;
+        var main = document.querySelector('main');
+        if (code === 'ar') main.setAttribute('dir', 'rtl'); else main.removeAttribute('dir');
+        document.getElementById('ui-lang').value = code;
+        setText('t-ui', t.ui); setText('t-intro', t.intro); setText('ehr-note', t.ehr);
+        setText('t-last', t.last); setText('t-find', t.find);
+        search.setAttribute('placeholder', t.ph);
+        var rn = code === 'en' ? null : dn(loc, 'region');
+        var ln = dn(loc, 'language');
+        document.querySelectorAll('li.country').forEach(function (li) {
+          var iso = li.getAttribute('data-iso');
+          var cn = li.querySelector('.cname');
+          var en = cn.getAttribute('data-en');
+          var name = en;
+          if (rn) { try { name = rn.of(region(iso)) || en; } catch (e) { name = en; } }
+          cn.textContent = name;
+          li.setAttribute('data-local', name.toLowerCase());
+          li.querySelector('a.pick').textContent = t.open;
+          li.querySelector('a.site-link').textContent = t.site;
+          li.querySelector('.t-data').textContent = t.data;
+          li.querySelector('.t-lang').textContent = t.lang;
+          var lg = li.querySelector('.langs');
+          if (ln) {
+            var names = lg.getAttribute('data-langs').split(',').map(function (c) {
+              try { return ln.of(INTL[c] || c) || c; } catch (e) { return c; }
+            });
+            lg.textContent = names.join(', ');
+          }
+        });
+        // 依目前語言的國名排序，上次選的國家仍在最上面
+        var list = document.getElementById('country-list');
+        var items = Array.prototype.slice.call(list.querySelectorAll('li.country'));
+        items.sort(function (a, b) {
+          if (saved && a.getAttribute('data-iso') === saved) return -1;
+          if (saved && b.getAttribute('data-iso') === saved) return 1;
+          return a.querySelector('.cname').textContent.localeCompare(b.querySelector('.cname').textContent, loc);
+        });
+        items.forEach(function (li) { list.appendChild(li); });
+        var rl = document.getElementById('remembered-link');
+        var riso = rl.getAttribute('data-iso');
+        if (riso) {
+          var rli = list.querySelector('li.country[data-iso="' + riso + '"]');
+          if (rli) rl.textContent = t.openC.replace('{c}', rli.querySelector('.cname').textContent);
+        }
+        var disc = document.getElementById('t-disc');
+        var a = disc.querySelector('a');
+        var parts = t.disc.split('{link}');
+        disc.textContent = '';
+        disc.appendChild(document.createTextNode(parts[0]));
+        disc.appendChild(a);
+        disc.appendChild(document.createTextNode(parts[1] || ''));
+      }
+
       var search = document.getElementById('country-search');
       search.addEventListener('input', function () {
         var v = search.value.trim().toLowerCase();
         document.querySelectorAll('li.country').forEach(function (li) {
-          if (!v || li.getAttribute('data-name').indexOf(v) !== -1) li.removeAttribute('data-collapsed');
+          if (!v || li.getAttribute('data-name').indexOf(v) !== -1 || (li.getAttribute('data-local') || '').indexOf(v) !== -1) li.removeAttribute('data-collapsed');
           else li.setAttribute('data-collapsed', '');
         });
       });
+
+      var sel = document.getElementById('ui-lang');
+      sel.addEventListener('change', function () {
+        try { localStorage.setItem(LKEY, sel.value); } catch (e) {}
+        apply(sel.value);
+      });
+      apply(detect());
     })();
   </script>
 </BaseLayout>
