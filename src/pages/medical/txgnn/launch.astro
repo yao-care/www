@@ -66,9 +66,9 @@ const description =
     <input id="country-search" type="search" autocomplete="off" placeholder="Type a country name"
       class="mt-2 w-full rounded-lg border border-[color:var(--color-line)] px-4 py-3 text-[length:var(--text-base)]" />
 
-    <ul id="country-list" class="mt-6 divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+    <ul id="country-list" class="mt-6 flex flex-col divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
       {rows.map((r) => (
-        <li class="country py-4" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
+        <li class="country cursor-pointer py-4" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
           <div class="flex flex-wrap items-baseline justify-between gap-3">
             <div>
               <span class="cname font-semibold text-[length:var(--text-lg)]" data-en={r.country}>{r.country}</span>
@@ -140,8 +140,6 @@ const description =
           link.setAttribute('data-iso', saved);
           link.addEventListener('click', function () { try { localStorage.setItem(KEY, saved); } catch (e) {} });
           document.getElementById('remembered').removeAttribute('data-collapsed');
-          var list = document.getElementById('country-list');
-          list.insertBefore(item, list.firstChild);
         }
       }
 
@@ -197,7 +195,8 @@ const description =
             lg.textContent = names.join(', ');
           }
         });
-        // 依目前語言的國名排序，上次選的國家仍在最上面
+        // 依目前語言的國名排序。用 CSS order，不搬動節點：載入後 DOM 不再變動，
+        // 點擊期間連結不會被換掉（2026-12-19：自動化測試出現第一次點擊沒反應）。
         var list = document.getElementById('country-list');
         var items = Array.prototype.slice.call(list.querySelectorAll('li.country'));
         items.sort(function (a, b) {
@@ -205,7 +204,7 @@ const description =
           if (saved && b.getAttribute('data-iso') === saved) return 1;
           return a.querySelector('.cname').textContent.localeCompare(b.querySelector('.cname').textContent, loc);
         });
-        items.forEach(function (li) { list.appendChild(li); });
+        items.forEach(function (li, i) { li.style.order = String(i); });
         var rl = document.getElementById('remembered-link');
         var riso = rl.getAttribute('data-iso');
         if (riso) {
@@ -220,6 +219,17 @@ const description =
         disc.appendChild(a);
         disc.appendChild(document.createTextNode(parts[1] || ''));
       }
+
+      // 整列都可點：座標差一點點或點到列的空白處也會開啟，不必點到按鈕本身
+      document.getElementById('country-list').addEventListener('click', function (ev) {
+        if (ev.target.closest('a')) return;
+        var li = ev.target.closest('li.country');
+        if (!li) return;
+        var a = li.querySelector('a.pick');
+        if (!a) return;
+        try { localStorage.setItem(KEY, li.getAttribute('data-iso')); } catch (e) {}
+        location.href = a.href;
+      });
 
       var search = document.getElementById('country-search');
       search.addEventListener('input', function () {
