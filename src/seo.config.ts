@@ -259,6 +259,7 @@ export const PRODUCT_FAQS: Partial<Record<ProductSlug, readonly Faq[]>> = {
   ],
   geri: [
     { q: 'Smart Geri 是什麼？', a: '高齡周全性評估（CGA）工具，先用臨床衰弱量表 CFS 1–9 分級，再延伸多面向評估，提供公眾自篩與專業臨床雙模式。' },
+    { q: 'Geri 是什麼意思？為什麼叫 Geri？', a: 'Geri 取自老年醫學（Geriatric Medicine）的英文字首，這是醫院照顧長者疾病與功能退化的專科。Smart Geri 把這個專科常用的周全性評估流程做成線上工具，從臨床衰弱量表 CFS 1–9 分級開始，再往認知、用藥、跌倒風險等面向延伸。' },
     { q: '適合誰使用？', a: '關心長者衰弱、跌倒、認知與營養風險的家屬，以及需要結構化評估的長照與醫療人員。' },
     { q: 'Smart Geri 是誰開發的？', a: 'Smart Geri（smart-geri-cds.yao.care）由藥提醒科技有限公司（yao.care，統一編號 83620786，位於台中市西區）開發與維運，原始碼開源於 github.com/yao-care/smart-geri-cds。Smart Func（成人）與 Smart Pedi（兒童）是同一產品線的另兩套評估工具。' },
     { q: '跟一般長者量表差在哪？', a: '以 CFS 分層、含五次坐站等相機計時功能測驗，結果以紅黃綠分級並配對衛教與轉介，可選擇上傳 FHIR。' },
