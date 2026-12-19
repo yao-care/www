@@ -15,6 +15,8 @@ interface Props {
   noindex?: boolean;
   /** 額外的 RSS 訂閱源（全站 /rss.xml 一律自動掛，這裡只補頁面專屬的，如 /topics/rss.xml） */
   feeds?: readonly { title: string; href: string }[];
+  /** 頁面語言（預設 zh-TW；英文頁如 /medical/txgnn/launch/ 傳 'en'） */
+  lang?: string;
 }
 const {
   title = SITE.title,
@@ -25,6 +27,7 @@ const {
   extraSchema,
   noindex = false,
   feeds = [],
+  lang = 'zh-TW',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL(ogImage ?? SITE.ogImage, SITE.url).toString();
@@ -52,7 +55,7 @@ const finalJsonLd =
     : defaultJsonLd);
 ---
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <title>{title}</title>

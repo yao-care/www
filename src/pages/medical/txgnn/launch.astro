@@ -1,0 +1,144 @@
+---
+// TxGNN 選擇國家頁（2026-12-19，SMART App Gallery 總覽上架用）：
+// 總覽 App 的網站與 SMART 啟動網址都指這頁。從 EHR 或 Gallery「Try App」帶 iss、launch 進來時，
+// 點國家就把這兩個參數原樣轉給該國 /smart/launch.html；沒帶參數時連到該國網站與 standalone 試用頁。
+// 選過的國家存在瀏覽器 localStorage（txgnn-country），下次排在最上面。轉址目標只來自 txgnn-countries.json，不接受外部網址。
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import countries from '../../../data/txgnn-countries.json';
+
+const LANG_EN: Record<string, string> = {
+  en: 'English', zh: 'Traditional Chinese', ja: 'Japanese', ko: 'Korean', ar: 'Arabic', de: 'German',
+  ms: 'Malay', es: 'Spanish', pt: 'Portuguese', fi: 'Finnish', no: 'Norwegian', da: 'Danish',
+  fr: 'French', it: 'Italian', sv: 'Swedish', th: 'Thai', nl: 'Dutch',
+};
+const langOf = (tags: string[] | null) =>
+  [...new Set((tags ?? []).map((t) => t.split('-')[0].toLowerCase()))].map((l) => LANG_EN[l] ?? l).join(', ');
+
+const rows = [...countries]
+  .sort((a, b) => a.en.localeCompare(b.en))
+  .map((c) => ({
+    iso2: c.iso2,
+    country: c.en,
+    local: c.zh,
+    version: c.version,
+    basis: c.basis_en,
+    lang: langOf(c.langs),
+    site: `${c.url}/`,
+    launch: `${c.url}/smart/launch.html`,
+    standalone: `${c.url}/smart/standalone.html`,
+  }));
+
+const title = 'TxGNN Drug Repurposing Explorer: choose your country';
+const description =
+  'TxGNN Drug Repurposing Explorer has one version per country. Each is built on that country\'s official medicine data and shows the local licence or registration status. Choose your country to open or launch it.';
+---
+<BaseLayout title={title} description={description} lang="en">
+  <main class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="font-bold text-[length:var(--text-3xl)] text-[color:var(--color-ink)]">TxGNN Drug Repurposing Explorer</h1>
+    <p class="mt-3 text-[length:var(--text-lg)] text-[color:var(--color-ink-soft)]">
+      Choose your country. Each country version is built on that country's official medicine data, covers the medicines on
+      that list, and shows each medicine's local licence, registration or reimbursement status.
+    </p>
+
+    <p id="ehr-note" class="mt-6 rounded-lg border border-[color:var(--color-brand)] bg-[color:var(--color-orange-50)] p-4 text-[length:var(--text-base)]" data-collapsed>
+      You are launching from an EHR. Choose the country whose medicines you work with, and the app will continue there.
+    </p>
+
+    <div id="remembered" class="mt-6" data-collapsed>
+      <p class="text-[length:var(--text-base)] text-[color:var(--color-ink-soft)]">Your last choice:</p>
+      <a id="remembered-link" class="btn-brand mt-2 inline-block" href="#"></a>
+    </div>
+
+    <label for="country-search" class="mt-8 block text-[length:var(--text-base)] font-semibold">Find your country</label>
+    <input id="country-search" type="search" autocomplete="off" placeholder="Type a country name"
+      class="mt-2 w-full rounded-lg border border-[color:var(--color-line)] px-4 py-3 text-[length:var(--text-base)]" />
+
+    <ul id="country-list" class="mt-6 divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+      {rows.map((r) => (
+        <li class="country py-4" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <span class="font-semibold text-[length:var(--text-lg)]">{r.country}</span>
+              <span class="ml-2 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">{r.version}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a class="pick btn-brand" href={r.launch} data-launch={r.launch} data-standalone={r.standalone} data-iso={r.iso2}>Open the app</a>
+              <a class="site-link text-[length:var(--text-sm)] underline" href={r.site} data-iso={r.iso2}>Website</a>
+            </div>
+          </div>
+          <p class="mt-1 text-[length:var(--text-sm)] text-[color:var(--color-ink-soft)]">
+            Data: {r.basis}. Language: {r.lang}.
+          </p>
+        </li>
+      ))}
+    </ul>
+
+    <p class="mt-8 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">
+      For research reference only. The predictions are not medical advice and every drug repurposing candidate needs clinical
+      validation. Developed by <a class="underline" href="/medical/txgnn/">yao.care</a>.
+    </p>
+  </main>
+
+  <style is:inline>
+    [data-collapsed] { display: none; }
+  </style>
+  <script is:inline>
+    (function () {
+      var KEY = 'txgnn-country';
+      var q = new URLSearchParams(location.search);
+      var iss = q.get('iss');
+      var launch = q.get('launch');
+      var okIss = false;
+      try { okIss = !!iss && /^https?:$/.test(new URL(iss).protocol); } catch (e) { okIss = false; }
+      var ehr = okIss && !!launch;
+
+      function target(a) {
+        if (!ehr) return a.getAttribute('data-standalone');
+        var u = new URL(a.getAttribute('data-launch'));
+        u.searchParams.set('iss', iss);
+        u.searchParams.set('launch', launch);
+        return u.toString();
+      }
+
+      var picks = document.querySelectorAll('a.pick');
+      picks.forEach(function (a) {
+        a.href = target(a);
+        a.addEventListener('click', function () {
+          try { localStorage.setItem(KEY, a.getAttribute('data-iso')); } catch (e) {}
+        });
+      });
+      document.querySelectorAll('a.site-link').forEach(function (a) {
+        a.addEventListener('click', function () {
+          try { localStorage.setItem(KEY, a.getAttribute('data-iso')); } catch (e) {}
+        });
+      });
+
+      if (ehr) document.getElementById('ehr-note').removeAttribute('data-collapsed');
+
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      if (saved) {
+        var item = document.querySelector('li.country[data-iso="' + saved.replace(/[^a-z]/g, '') + '"]');
+        if (item) {
+          var pick = item.querySelector('a.pick');
+          var link = document.getElementById('remembered-link');
+          link.href = pick.href;
+          link.textContent = 'Open ' + item.querySelector('.font-semibold').textContent;
+          link.addEventListener('click', function () { try { localStorage.setItem(KEY, saved); } catch (e) {} });
+          document.getElementById('remembered').removeAttribute('data-collapsed');
+          var list = document.getElementById('country-list');
+          list.insertBefore(item, list.firstChild);
+        }
+      }
+
+      var search = document.getElementById('country-search');
+      search.addEventListener('input', function () {
+        var v = search.value.trim().toLowerCase();
+        document.querySelectorAll('li.country').forEach(function (li) {
+          if (!v || li.getAttribute('data-name').indexOf(v) !== -1) li.removeAttribute('data-collapsed');
+          else li.setAttribute('data-collapsed', '');
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
