@@ -28,15 +28,16 @@ const rows = [...countries]
     standalone: `${c.url}/smart/standalone.html`,
   }));
 
-const title = 'TxGNN Drug Repurposing Explorer: choose your country';
+const title = 'yao.care: Drug Repurposing Explorer, choose your country';
 const description =
-  'TxGNN Drug Repurposing Explorer has one version per country. Each is built on that country\'s official medicine data and shows the local licence or registration status. Choose your country to open or launch it.';
+  'yao.care: Drug Repurposing Explorer has one version per country, powered by the TxGNN model (Zitnik Lab, Harvard Medical School). Each is built on that country\'s official medicine data and shows the local licence or registration status. Choose your country to open or launch it.';
 ---
 <BaseLayout title={title} description={description} lang="en">
   <main class="mx-auto max-w-4xl px-4 py-10">
-    <h1 class="font-bold text-[length:var(--text-3xl)] text-[color:var(--color-ink)]">TxGNN Drug Repurposing Explorer</h1>
+    <h1 class="font-bold text-[length:var(--text-3xl)] text-[color:var(--color-ink)]">yao.care: Drug Repurposing Explorer</h1>
     <p class="mt-3 text-[length:var(--text-lg)] text-[color:var(--color-ink-soft)]">
-      Choose your country. Each country version is built on that country's official medicine data, covers the medicines on
+      Predictions come from the TxGNN model published by the Zitnik Lab at Harvard Medical School; this app is built and
+      maintained by yao.care. Choose your country. Each country version is built on that country's official medicine data, covers the medicines on
       that list, and shows each medicine's local licence, registration or reimbursement status.
     </p>
 
