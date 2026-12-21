@@ -59,7 +59,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
   },
   {
     slug: 'atc',
-    updatedAt: '2026-10-10',
+    updatedAt: '2026-12-22',
     topic: 'medication-safety',
     term: 'ATC 藥品分類碼',
     en: 'Anatomical Therapeutic Chemical Classification',
