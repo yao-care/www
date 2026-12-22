@@ -25,6 +25,10 @@ const isContact = (href: string) => /^mailto:|^tel:|lin\.ee|line\.me/.test(href)
 const primary = INQUIRY_REPLACES_PRIMARY.has(product.slug) ? INQUIRY : product.cta;
 const primaryContent = primary.content ?? (isContact(primary.href) ? 'product_cta' : undefined);
 const showInquiry = !INQUIRY_SKIP.has(product.slug) && !isContact(primary.href);
+// 詢問表單（/inquiry/）原本只有頁尾連得到，產品頁只給 LINE；不方便用 LINE 的機構沒有路走。
+// 智慧醫療各頁到 2026-12-31 是搜尋實驗的處理頁／對照頁，2027-01-01 起的建置才顯示，免得動到判讀。
+const showForm = !INQUIRY_SKIP.has(product.slug)
+  && (product.category !== 'medical' || Date.now() >= Date.parse('2027-01-01T00:00:00+08:00'));
 const isLineCta = /lin\.ee|line\.me/.test(primary.href);
 ---
 <section class="py-16 md:py-20 bg-gradient-to-b from-white to-orange-50/40">
@@ -59,6 +63,12 @@ const isLineCta = /lin\.ee|line\.me/.test(primary.href);
       >
         {INQUIRY.label}
       </a>
+    )}
+    {showForm && (
+      <p class="mt-5 text-base text-[color:var(--color-ink-soft)]">
+        不用 LINE？
+        <a href={`/inquiry/?product=${product.slug}`} data-cta="product_inquiry_form" class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">改填詢問表單</a>
+      </p>
     )}
   </div>
 </section>
