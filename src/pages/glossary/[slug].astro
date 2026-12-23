@@ -29,7 +29,7 @@ const seeAlsoTerms = (term.seeAlso ?? [])
   .filter((t) => t && t.slug !== term.slug && !sameTopicTerms.includes(t));
 const relatedTerms = [...sameTopicTerms, ...seeAlsoTerms];
 
-const pageTitle = `${term.term} 是什麼？ · yao.care`;
+const pageTitle = `${term.pageTitle ?? `${term.term} 是什麼？`} · yao.care`;
 const pageDescription = term.oneLiner;
 const canonical = new URL(`/glossary/${term.slug}/`, SITE.url).toString();
 
@@ -92,6 +92,25 @@ const jsonLd = {
       <div class="mt-8 space-y-4 text-base md:text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
         {term.paragraphs.map((p) => <p>{p}</p>)}
       </div>
+
+      {(term.sections ?? []).map((sec) => (
+        <section class="mt-10">
+          <h2 class="text-xl md:text-2xl font-bold">{sec.heading}</h2>
+          <div class="mt-4 space-y-4 text-base md:text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
+            {sec.paragraphs.map((p) => <p>{p}</p>)}
+          </div>
+          {sec.items && (
+            <dl class="mt-5 divide-y divide-neutral-200 border-y border-neutral-200 text-base md:text-lg leading-relaxed">
+              {sec.items.map((it) => (
+                <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt class="font-medium text-[color:var(--color-ink)]">{it.name}</dt>
+                  <dd class="mt-1 sm:mt-0 sm:col-span-2 text-[color:var(--color-ink-soft)]">{it.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      ))}
 
       <InstitutionEntry entry={GLOSSARY_INSTITUTION[term.slug]} />
 

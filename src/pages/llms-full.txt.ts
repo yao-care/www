@@ -222,6 +222,12 @@ export const GET: APIRoute = async () => {
     p(`定義：${term.oneLiner}`);
     p();
     for (const para of term.paragraphs) p(toPlainText(para));
+    for (const sec of term.sections ?? []) {
+      p();
+      p(`### ${sec.heading}`);
+      for (const para of sec.paragraphs) p(toPlainText(para));
+      for (const it of sec.items ?? []) p(`- ${it.name}：${it.text}`);
+    }
     if (term.keyPoints && term.keyPoints.length > 0) {
       p();
       p('重點：');

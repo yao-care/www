@@ -20,6 +20,14 @@ export type GlossaryTerm = {
   /** 一句話定義（最重要，會進 DefinedTerm.description） */
   oneLiner: string;
   paragraphs: readonly string[];
+  /** 搜尋結果用的標題（可選；沒寫就用「<term> 是什麼？」） */
+  pageTitle?: string;
+  /** 定義之後的分段小標（可選）：讀者會接著問的問題，一段一題；items 是「名稱＋一句說明」的對照 */
+  sections?: readonly {
+    heading: string;
+    paragraphs: readonly string[];
+    items?: readonly { name: string; text: string }[];
+  }[];
   keyPoints?: readonly string[];
   /** 跨主題的相關名詞（glossary slug）；同主題者頁面會自動列出，這裡補不同主題但常一起被查的名詞 */
   seeAlso?: readonly string[];
@@ -204,28 +212,68 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
   },
   {
     slug: 'cdss',
-    updatedAt: '2026-10-31',
+    updatedAt: '2026-12-23',
     topic: 'explainable-medical-ai',
     term: '臨床決策支援系統 CDSS',
     en: 'Clinical Decision Support System',
+    pageTitle: 'CDSS 是什麼？臨床決策支援系統在醫院怎麼用、和 HIS／EHR 差在哪',
     category: 'medical',
     oneLiner:
-      'CDSS 是協助醫事人員做臨床判斷的軟體，會依病人資料跳出提醒、給建議，最後仍由醫師決定。',
+      'CDSS 中文叫「臨床決策支援系統」，是醫師、藥師、護理師看診或開藥時，依這位病人的資料跳出提醒和建議的軟體；要不要照做，由醫事人員決定。',
     paragraphs: [
-      'CDSS（Clinical Decision Support System）是輔助醫事人員臨床判斷的軟體，應用範圍涵蓋用藥安全提醒、鑑別診斷建議與治療計畫。設計良好的 CDSS 強調可解釋與可追溯：臨床人員能逐條檢視每項建議的依據，而非僅接受系統輸出。',
-      '在院內實際會看到的，最基本是三種用藥提示：藥物交互作用（開了兩種合用有風險的藥）、藥物過敏（病歷記錄病人對某成分過敏，卻開了含該成分的藥）、劑量範圍（開出的劑量超出常見範圍，例如鴉片類止痛藥與胰島素）。美國衛生資訊科技辦公室（ONC）指出這類交互作用、過敏與劑量檢查做法簡單，卻能攔下重要的人為疏失。提示太多、對象不準，醫師會看到麻木而忽略，所以好的 CDSS 要挑重點提醒，這個現象叫警示疲勞。',
-      '它通常透過 SMART on FHIR 與電子病歷（EHR）整合，使建議在診療當下即時呈現。在台灣，CDSS 的輸出亦須符合衛福部生成式 AI 指引對揭露與可追溯的要求。',
-      '醫院評估 CDSS 廠商時，可從四點檢視：建議規則能否逐條審查、每項輸出能否回溯依據、能否對接院內既有 FHIR／EHR 系統、警示是否分級以避免警示疲勞；這些也是 ONC 與 AHRQ 資料中反覆強調的重點。',
+      'CDSS 是 Clinical Decision Support System 的縮寫。美國醫療研究與品質局（AHRQ）的定義很寬：只要是用來改善診斷或治療決策的系統都算。所以它常常不是一套單獨的軟體，而是醫囑或病歷系統裡的一組功能。',
+    ],
+    sections: [
+      {
+        heading: '在醫院裡長什麼樣',
+        paragraphs: [
+          '最常見的是開藥那一刻跳出來的視窗。醫師開了一種藥，系統比對病人的過敏紀錄和正在吃的藥，有問題就先提醒，再讓醫師決定要改藥、調劑量，還是照開。',
+        ],
+        items: [
+          { name: '用藥檢查', text: '藥物過敏、藥物交互作用、劑量範圍（例如鴉片類止痛藥和胰島素）。' },
+          { name: '預設值', text: '開藥時先帶出常用的劑量、給藥途徑和頻率。' },
+          { name: '漏做提醒', text: '該開的沒開，例如關節置換手術後沒有開預防深層靜脈栓塞的處置。' },
+          { name: '病況預警', text: '持續看住院病人的生命徵象變化，標出可能惡化的人。' },
+        ],
+      },
+      {
+        heading: 'CDSS 和 HIS、EHR、CPOE 差在哪',
+        paragraphs: ['這幾個縮寫常一起出現，差別在各自負責的事：'],
+        items: [
+          { name: 'HIS（醫院資訊系統）', text: '管全院的行政和臨床資料，範圍最大。' },
+          { name: 'EHR（電子健康紀錄）', text: '病人病歷的數位版，存診斷、檢驗、用藥和醫師紀錄。' },
+          { name: 'CPOE（電腦醫囑系統）', text: '醫師在電腦上開立醫囑，直接送到執行的單位。' },
+          { name: 'CDSS（臨床決策支援系統）', text: '讀上面這些資料，在做決定的當下給提醒或建議。通常裝在 CPOE 裡面一起用。' },
+        ],
+      },
+      {
+        heading: '真的有用嗎？有什麼限制',
+        paragraphs: [
+          'AHRQ 整理的研究顯示，CDSS 搭配電腦醫囑，能穩定減少開立處方時的錯誤；但用藥的其他環節不一定攔得到，整體藥物不良事件未必跟著下降。用在診斷上的證據也比用藥少。',
+          '另一個限制是警示疲勞：提醒太多、對象又不準，醫師看久了會直接按掉。',
+        ],
+      },
+      {
+        heading: '醫院評估 CDSS 時可以先問的四件事',
+        paragraphs: [
+          '一、建議的規則能不能逐條看。二、每一次輸出能不能查回依據。三、能不能接上院內現有的病歷系統，例如走 FHIR 或 SMART on FHIR。四、提醒有沒有分輕重，避免洗版。',
+          '如果系統用到生成式 AI，還要另外對照衛福部的醫療機構應用生成式 AI 指引，看揭露、來源標註和個資保護有沒有做到。',
+        ],
+      },
     ],
     keyPoints: [
-      '輔助而非取代臨床判斷',
-      '強調可解釋、可追溯',
-      '常與 EHR / FHIR 整合，並需符合 AI 合規要求',
+      '中文全名：臨床決策支援系統',
+      '依病人資料給提醒和建議，決定權在醫事人員',
+      '最常見的用途是開藥時檢查過敏、交互作用和劑量',
     ],
+    seeAlso: ['genai-medical-guidance'],
     related: ['huatuo', 'txgnn', 'goalkeeper'],
     sources: [
-      { label: 'ONC HealthIT.gov - Clinical Decision Support Systems 研究報告', url: 'https://healthit.gov/resources/access-medicine-clinical-decision-support-systems-studies' },
-      { label: 'AHRQ PSNet - Clinical Decision Support Systems', url: 'https://psnet.ahrq.gov/primer/clinical-decision-support-systems' },
+      { label: 'AHRQ PSNet：Clinical Decision Support Systems', url: 'https://psnet.ahrq.gov/primer/clinical-decision-support-systems' },
+      { label: 'AHRQ PSNet：Computerized Provider Order Entry', url: 'https://psnet.ahrq.gov/primer/computerized-provider-order-entry' },
+      { label: 'ONC：CDSS 研究報告', url: 'https://healthit.gov/resources/access-medicine-clinical-decision-support-systems-studies' },
+      { label: 'ONC：EHR 是什麼', url: 'https://healthit.gov/health-it-basics/benefits-ehrs/' },
+      { label: '美國國家醫學圖書館 MeSH：Hospital Information Systems', url: 'https://www.ncbi.nlm.nih.gov/mesh/68006751' },
     ],
   },
   {
