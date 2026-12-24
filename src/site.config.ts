@@ -24,7 +24,6 @@ export const SITE = {
   phone: '04-2310-0969',
   address: '台中市西區台灣大道二段220號12樓 (遠東金融商業大樓)',
   lineLink: 'https://lin.ee/1F7s4pP',
-  pptxLink: '/藥提醒Line民眾服務.ppsx',
   txgnnLink: 'https://twtxgnn.yao.care/',
   mapsLink: 'https://goo.gl/maps/ZkbwDs6SoqaGHjPo8',
 } as const;
