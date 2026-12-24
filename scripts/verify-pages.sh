@@ -63,9 +63,9 @@ for f in $(cd dist && ls _astro/*.css _astro/*.js 2>/dev/null); do
   code=$(get -o /dev/null -w '%{http_code}' "$BASE/$f"); [ "$code" = "200" ] && ok || bad "/$f → $code"
 done
 
-echo "== 5. 46MB 簡報檔是實檔，不是 LFS 指標"
-size=$(get -o /dev/null -w '%{size_download}' "$BASE/%E8%97%A5%E6%8F%90%E9%86%92Line%E6%B0%91%E7%9C%BE%E6%9C%8D%E5%8B%99.ppsx")
-[ "${size%.*}" -gt 1000000 ] && ok || bad "ppsx 只有 $size bytes"
+echo "== 5. 含個資截圖的舊簡報已下架（2026-12-24 用戶決定，換成遮好的版本前不得恢復）"
+code=$(get -o /dev/null -w '%{http_code}' "$BASE/%E8%97%A5%E6%8F%90%E9%86%92Line%E6%B0%91%E7%9C%BE%E6%9C%8D%E5%8B%99.ppsx")
+[ "$code" = 404 ] && ok || bad "舊簡報仍可下載（HTTP $code）"
 
 echo "== 6. 不帶結尾斜線的目錄 301 到帶斜線"
 loc=$(get -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/topics")

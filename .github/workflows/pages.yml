@@ -35,21 +35,6 @@ jobs:
           fetch-depth: 0
           lfs: false
 
-      # 46MB 的 public/藥提醒Line民眾服務.ppsx 走 LFS。免費 LFS 頻寬每月 1GB，每次重抓約 20 次就用完，所以快取
-      - name: LFS 清單
-        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
-      - name: LFS 快取
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs
-          key: lfs-${{ hashFiles('.lfs-assets-id') }}
-      - name: LFS 下載
-        run: |
-          git lfs pull
-          size=$(stat -c %s "public/藥提醒Line民眾服務.ppsx")
-          echo "ppsx $size bytes"
-          [ "$size" -gt 1000000 ] || { echo "::error::ppsx 只有 $size bytes，LFS 沒拉到實檔"; exit 1; }
-
       - uses: pnpm/action-setup@v4
         with:
           version: 9

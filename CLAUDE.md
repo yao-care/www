@@ -70,7 +70,7 @@ curl -sI https://www.yao.care/ | head -3   # 幾分鐘後驗證 200
 ## § 重要事實
 
 ### LFS（簡報檔）
-46MB 的 `public/藥提醒Line民眾服務.ppsx` 透過 Git LFS 管理。clone 後若沒看到實檔，跑 `git lfs pull`。`.gitattributes` 已設定 `*.ppsx` 走 LFS。
+目前沒有 LFS 檔。`public/藥提醒Line民眾服務.ppsx` 內有未遮的病歷號與姓名截圖，2026-12-24 用戶決定停止下載；取得遮好的版本前不得恢復。
 
 ## § News 議題追蹤模組（自動議題評論引擎）
 
@@ -259,7 +259,6 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 │   │   └── og/                ← 分產品 OG 圖（home/yaocare/huatuo/txgnn/func/geri/pedi/fhir-server/sign/care/intel/siqc/triz/goalkeeper/marketing.png）
 │   ├── contents/              ← BMI/BP/GLU-AC 衛教圖
 │   ├── robots.txt
-│   └── 藥提醒Line民眾服務.ppsx ← LFS 管理
 ├── src/
 │   ├── site.config.ts         ← 全站設定（公司名/title/description/keywords/NAV）
 │   ├── products.config.ts     ← 四大分類 + 12 個產品定義 + medical 子分組（MEDICAL_GROUPS/group/productsByGroup）（單一 source of truth）
