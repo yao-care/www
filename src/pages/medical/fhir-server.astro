@@ -1,4 +1,5 @@
 ---
+import H from '../../components/v26/H.astro';
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import ProductHero from '../../components/products/ProductHero.astro';
 import ProductCta from '../../components/products/ProductCta.astro';
@@ -39,63 +40,41 @@ const sources = [
   { title: 'Smart Geri 高齡周全性評估', href: '/medical/geri/', desc: '高齡 · CFS 衰弱量表 + 多面向 CGA' },
   { title: 'Smart Pedi 兒童發展評估', href: '/medical/pedi/', desc: '兒童 · 六大發展領域，對標 ASQ-3' },
 ];
+const SHOTS = [
+  { src: '/assets/images/home/func-question.webp', h: 1167, alt: 'Smart Func 評估畫面，題目是過去一週整體睡得好嗎' },
+  { src: '/assets/images/home/geri-question.webp', h: 935, alt: 'Smart Geri 自我檢視，問過去一年內是否曾經跌倒' },
+  { src: '/assets/images/home/pedi-question.webp', h: 928, alt: 'Smart Pedi 評估畫面，粗動作第一題是孩子能雙腳跳嗎' },
+];
 ---
 <ProductLayout slug="fhir-server">
-  <ProductHero product={product}>
+  <ProductHero product={product} facts={stats}>
     <Fragment slot="hero-extras">
-      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
-        {stats.map((s) => (
-          <div class="rounded-xl bg-white border border-neutral-200 px-4 py-3 md:px-5 md:py-4 shadow-sm">
-            <div class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)] tabular-nums">
-              {s.value}
-              <span class="text-sm font-medium text-[color:var(--color-ink-soft)] ml-1">{s.unit}</span>
-            </div>
-            <div class="text-xs text-[color:var(--color-ink-soft)] mt-0.5">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="mailto:service@yao.care" class="btn-brand">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          談收案串接 / 合作
-        </a>
-      </div>
-      <p class="mt-3 text-xs text-[color:var(--color-ink-muted)]">後端服務，無對外操作介面；與 GCM 預防醫學發展協會的公益使命接軌。</p>
+      <p class="links"><a class="act" href="mailto:service@yao.care"><span>談收案串接 / 合作</span></a></p>
+      <p class="note">後端服務，無對外操作介面；與 GCM 預防醫學發展協會的公益使命接軌。</p>
     </Fragment>
   </ProductHero>
 
-  <!-- intro -->
-  <section class="py-12 md:py-16">
-    <div class="max-w-4xl mx-auto px-4 lg:px-6 text-[color:var(--color-ink)] leading-relaxed">
-      <p class="text-base md:text-lg">
-        這是一個<strong class="text-[color:var(--color-brand)]">通用的 SMART on FHIR 收案伺服器</strong> ——
-        各自評工具在瀏覽器端完成評估、資料留在裝置；當民眾選擇送出時，這個後端接住結果、
-        並把它變成可追蹤的個案，讓「自評」不只是一次性測驗，而能銜接後續關懷與追蹤。
-        目前以 <a href="https://gcm.org.tw" target="_blank" rel="noopener" class="text-[color:var(--color-brand)] hover:underline underline-offset-2">GCM 預防醫學發展協會</a> 為導入案例。
-      </p>
-    </div>
-  </section>
-
-  <!-- 哪些系統可以收案 -->
-  <section class="py-12 md:py-16 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Sources</p>
-        <h2 class="section-title mt-2">三套全齡評估皆可收案</h2>
-        <p class="section-subtitle">同一個收案伺服器，接收成人、高齡、兒童三套自評工具的 FHIR R4 結果</p>
+  <section class="band band-mist">
+    <div class="wrap src">
+      <div class="body">
+        <p>
+          這是一個<strong>通用的 SMART on FHIR 收案伺服器</strong> ——
+          各自評工具在瀏覽器端完成評估、資料留在裝置；當民眾選擇送出時，這個後端接住結果、
+          並把它變成可追蹤的個案，讓「自評」不只是一次性測驗，而能銜接後續關懷與追蹤。
+          目前以 <a href="https://gcm.org.tw" target="_blank" rel="noopener">GCM 預防醫學發展協會</a> 為導入案例。
+        </p>
       </div>
-      <div class="grid md:grid-cols-3 gap-4 md:gap-5">
-        {sources.map((s) => (
-          <a href={s.href} class="group block rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all">
-            <h3 class="font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">{s.title}</h3>
-            <p class="mt-2 text-sm text-[color:var(--color-ink-soft)]">{s.desc}</p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)]">
-              看評估工具
-              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </span>
-          </a>
-        ))}
+      <div>
+        <H t="三套全齡評估皆可收案" />
+        <p class="soft d">同一個收案伺服器，接收成人、高齡、兒童三套自評工具的 FHIR R4 結果</p>
+        <ul class="shots">
+          {sources.map((s, i) => (
+            <li><a href={s.href}>
+              <img class="shot" src={SHOTS[i].src} width="760" height={SHOTS[i].h} alt={SHOTS[i].alt} loading="lazy" />
+              <h3>{s.title}</h3><span>{s.desc}</span>
+            </a></li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
@@ -103,62 +82,24 @@ const sources = [
   <!-- 收案閉環（本頁不放深入連結，避免連到自己） -->
   <GcmClosedLoop detailHref={null} tinted={false} />
 
-  <!-- FHIR 互通 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Interoperability</p>
-        <h2 class="section-title mt-2">以 SMART on FHIR 標準互通</h2>
-        <p class="section-subtitle">不是封閉資料孤島，而是能與醫療資訊系統對接的開放標準</p>
-      </div>
-      <div class="grid md:grid-cols-3 gap-4 md:gap-5">
-        {fhir.map((f) => (
-          <div class="rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-            <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-1">{f.k}</div>
-            <h3 class="font-bold text-[color:var(--color-ink)]">{f.t}</h3>
-            <p class="mt-2 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{f.b}</p>
-          </div>
-        ))}
-      </div>
+  <section class="band band-mist">
+    <div class="wrap">
+      <div class="sec-h"><H t="以 SMART on FHIR 標準互通" /><p>不是封閉資料孤島，而是能與醫療資訊系統對接的開放標準</p></div>
+      <div class="ruled n3">{fhir.map((f) => <div><p class="tag">{f.k}</p><h3>{f.t}</h3><p>{f.b}</p></div>)}</div>
     </div>
   </section>
 
-  <!-- 個案管理 + 隱私稽核 -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 grid md:grid-cols-2 gap-6 md:gap-8">
-      <div class="rounded-2xl bg-white border border-neutral-200 p-6 md:p-8 shadow-sm">
-        <h3 class="text-lg md:text-xl font-bold text-[color:var(--color-ink)]">個案管理</h3>
-        <ul class="mt-4 space-y-2.5">
-          {caseMgmt.map((c) => (
-            <li class="flex items-start gap-2.5 text-sm text-[color:var(--color-ink)]">
-              <svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="rounded-2xl bg-white border-l-4 border-[color:var(--color-brand)] p-6 md:p-8 shadow-sm">
-        <h3 class="text-lg md:text-xl font-bold text-[color:var(--color-ink)]">隱私與稽核</h3>
-        <ul class="mt-4 space-y-2.5">
-          {privacy.map((p) => (
-            <li class="flex items-start gap-2.5 text-sm text-[color:var(--color-ink)]">
-              <svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>{p}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+  <section class="band wrap pair">
+    <div><H as="h3" t="個案管理" /><ul class="ticks">{caseMgmt.map((c) => <li>{c}</li>)}</ul></div>
+    <div><H as="h3" t="隱私與稽核" /><ul class="ticks">{privacy.map((p) => <li>{p}</li>)}</ul></div>
   </section>
 
-  <!-- 導入案例 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-4xl mx-auto px-4 lg:px-6">
-      <div class="rounded-2xl bg-white border border-neutral-200 p-6 md:p-8 shadow-sm">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Case Study</p>
-        <h2 class="mt-2 text-xl md:text-2xl font-bold text-[color:var(--color-ink)]">導入案例：GCM 預防醫學發展協會</h2>
-        <p class="mt-3 text-sm md:text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-          <a href="https://gcm.org.tw" target="_blank" rel="noopener" class="text-[color:var(--color-brand)] hover:underline underline-offset-2">GCM 預防醫學發展協會</a>
+  <section class="band band-mist">
+    <div class="wrap split">
+      <H t="導入案例：GCM 預防醫學發展協會" />
+      <div class="body">
+        <p>
+          <a href="https://gcm.org.tw" target="_blank" rel="noopener">GCM 預防醫學發展協會</a>
           以此收案伺服器承接 Smart Func / Geri / Pedi 的自評結果，做後續的預防醫學個案管理與關懷追蹤，
           民眾自評完就直接收案，後續追蹤都接在同一筆紀錄上。同一套伺服器也可供其他機構依需求導入。
         </p>
@@ -172,3 +113,16 @@ const sources = [
     description="這是通用的 SMART on FHIR 收案後端，可依需求討論串接與導入，來信 service@yao.care。"
   />
 </ProductLayout>
+<style>
+  .src { display: grid; gap: 2.5rem; }
+  .d { margin-top: 0.75rem; }
+  .shots { margin-top: 1.75rem; display: grid; gap: 1.5rem; }
+  .shots a { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1rem; }
+  .shots .shot { grid-row: 1 / span 2; height: 8rem; object-fit: cover; object-position: top; }
+  .shots h3 { align-self: end; font-weight: 700; line-height: 1.45; }
+  .shots span { color: var(--color-text-soft); line-height: 1.5; }
+  .shots a:hover h3 { color: var(--color-brand-deep); }
+  .ticks { margin-top: 1.5rem; }
+  @media (min-width: 48rem) { .shots { grid-template-columns: repeat(3, 1fr); } .shots a { display: block; } .shots .shot { height: 12rem; } .shots h3 { margin-top: 0.75rem; } .shots span { display: block; } }
+  @media (min-width: 64rem) { .src { grid-template-columns: 4fr 8fr; gap: 4rem; align-items: start; } .shots { gap: 2rem; } .shots .shot { height: 17rem; } }
+</style>

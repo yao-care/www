@@ -1,8 +1,10 @@
 ---
+import H from '../../components/v26/H.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import FooterLinks from '../../components/FooterLinks.astro';
-import ContactMap from '../../components/ContactMap.astro';
+import ContactBlock from '../../components/v26/ContactBlock.astro';
+import PageHead from '../../components/v26/PageHead.astro';
 import { GLOSSARY } from '../../glossary.config';
 import { CATEGORY_BY_SLUG } from '../../products.config';
 import { SITE } from '../../site.config';
@@ -34,47 +36,29 @@ const jsonLd = {
 ---
 <BaseLayout title={pageTitle} description={pageDescription} jsonLd={jsonLd}>
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">知識庫</span>
-    </div>
+  <main class="v26">
+    <PageHead here="知識庫" title="醫療 AI 名詞解釋" lead="SMART on FHIR、ATC 藥品碼、CFS、ASQ-3、內在能力、生成式 AI 指引，這些名詞一則一則講清楚。" />
+    {groups.map((g, i) => (
+      <section class:list={['band', i % 2 === 0 && 'band-mist']}>
+        <div class="wrap split">
+          <H t={g.label} />
+          <ul class="terms">
+            {g.terms.map((t) => (
+              <li><a href={`/glossary/${t.slug}/`}><h3>{t.term}</h3><p class="en">{t.en}</p><p>{t.oneLiner}</p></a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
 
-    <!-- hero -->
-    <section class="relative pt-10 pb-12 md:pt-14 md:pb-16 overflow-hidden bg-gradient-to-b from-orange-50/40 to-white">
-      <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
-      <div class="relative max-w-7xl mx-auto px-4 lg:px-6">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Glossary</p>
-        <h1 class="mt-3 text-3xl md:text-5xl font-bold leading-tight">醫療 AI 名詞解釋</h1>
-        <p class="mt-4 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          SMART on FHIR、ATC 藥品碼、CFS、ASQ-3、內在能力、生成式 AI 指引，這些名詞一則一則講清楚。
-        </p>
-      </div>
-    </section>
-
-    <!-- terms by category -->
-    <section class="py-10 md:py-14">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 space-y-12">
-        {groups.map((g) => (
-          <div>
-            <h2 class="text-xl md:text-2xl font-bold mb-5">{g.label}</h2>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-              {g.terms.map((t) => (
-                <a href={`/glossary/${t.slug}/`} class="group block rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all">
-                  <h3 class="text-lg font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">{t.term}</h3>
-                  <p class="text-xs font-medium tracking-wide uppercase text-[color:var(--color-ink-soft)] mt-0.5">{t.en}</p>
-                  <p class="mt-3 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{t.oneLiner}</p>
-                </a>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
+<style>
+  .terms a { display: grid; gap: 0.25rem; padding-block: 1.1rem; border-top: 1px solid var(--color-rule); line-height: 1.6; }
+  .terms h3 { font-size: var(--text-sm); font-weight: 700; line-height: 1.45; }
+  .terms p { color: var(--color-text-soft); }
+  .terms a:hover h3 { color: var(--color-brand-deep); }
+  @media (min-width: 48rem) { .terms a { grid-template-columns: 1fr 1.8fr; column-gap: 2rem; } .terms h3 { align-self: end; } .terms p:last-child { grid-column: 2; grid-row: 1 / span 2; } .terms .en { align-self: start; } }
+</style>

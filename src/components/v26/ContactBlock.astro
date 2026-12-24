@@ -1,0 +1,49 @@
+---
+import H from './H.astro';
+// 首頁與產品頁共用的聯絡區：左邊寫清楚怎麼找到人，右邊地圖。#cta、#contact 兩個錨點都保留。
+import { SITE } from '../../site.config';
+import { LINE_TEAM } from '../../products.config';
+interface Props { intro?: boolean }
+const { intro = true } = Astro.props;
+---
+<section id="contact" class="ct">
+  <div class="in" id={intro ? 'cta' : undefined}>
+    {intro && (
+      <>
+        <H t="試用產品或談客製系統" />
+        <p>智慧醫療、AI 系統、高齡友善、數位行銷，四條線都歡迎來聊。留下機構名稱和聯絡方式，我們通常 1 個工作天內回覆。</p>
+        <p class="do">
+          <a class="act" href="/inquiry/" data-cta="home_inquiry"><span>填寫產品詢問</span></a>
+          <a class="bubble" href={LINE_TEAM} target="_blank" rel="noopener">與團隊聊聊</a>
+        </p>
+      </>
+    )}
+    <dl>
+      <div><dt>電話</dt><dd><a href="tel:+886-4-2310-0969">{SITE.phone}</a></dd></div>
+      <div><dt>信箱</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+      <div><dt>地址</dt><dd><a href={SITE.mapsLink} target="_blank" rel="noopener">{SITE.address}</a></dd></div>
+    </dl>
+  </div>
+  <iframe
+    title="公司地圖 - 台中市西區台灣大道二段220號（遠東金融商業大樓）"
+    src="https://maps.google.com/maps?q=%E5%8F%B0%E4%B8%AD%E5%B8%82%E8%A5%BF%E5%8D%80%E5%8F%B0%E7%81%A3%E5%A4%A7%E9%81%93%E4%BA%8C%E6%AE%B5220%E8%99%9F%20%E9%81%A0%E6%9D%B1%E9%87%91%E8%9E%8D%E5%95%86%E6%A5%AD%E5%A4%A7%E6%A8%93&t=&z=17&ie=UTF8&iwloc=&output=embed"
+    loading="lazy" allowfullscreen></iframe>
+</section>
+<style>
+  .ct { border-top: 1px solid var(--color-rule); }
+  .in { padding: 3.5rem 1.25rem 2.5rem; }
+  .in > p { margin-top: 1rem; }
+  .in > .do { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
+  dl { margin-top: 2rem; }
+  .in > dl:first-child { margin-top: 0; }
+  dl div { display: grid; grid-template-columns: 4rem 1fr; padding-block: 0.8rem; border-top: 1px solid var(--color-rule); line-height: 1.6; }
+  dt { color: var(--color-text-soft); }
+  dd a { font-weight: 600; overflow-wrap: anywhere; }
+  dd a:hover { color: var(--color-brand); }
+  iframe { display: block; width: 100%; height: 17rem; border: 0; }
+  @media (min-width: 64rem) {
+    .ct { display: grid; grid-template-columns: 1fr 1fr; }
+    .in { padding: 6rem 5rem 5rem max(1.25rem, calc((100vw - 80rem) / 2)); }
+    iframe { height: 100%; }
+  }
+</style>

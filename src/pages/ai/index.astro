@@ -1,9 +1,10 @@
 ---
+import H from '../../components/v26/H.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import FooterLinks from '../../components/FooterLinks.astro';
-import ContactMap from '../../components/ContactMap.astro';
-import CareTag from '../../components/CareTag.astro';
+import ContactBlock from '../../components/v26/ContactBlock.astro';
+import PageHead from '../../components/v26/PageHead.astro';
 import ProductCard from '../../components/products/ProductCard.astro';
 import CapabilityCloud from '../../components/products/CapabilityCloud.astro';
 import { CATEGORY_BY_SLUG, productsByCategory } from '../../products.config';
@@ -55,77 +56,49 @@ const aiCapabilities = [
 ---
 <BaseLayout title={pageTitle} description={pageDescription} ogImage="/assets/images/og/intel.png" extraSchema={[collectionSchema]}>
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">AI 系統</span>
-    </div>
+  <main class="v26">
+    <PageHead here="AI 系統" title={category.label} lead={category.tagline}>
+      <p slot="above" class="ct"><i>{category.caretag.yao}</i>・{category.caretag.word} (care)</p>
+      <p class="ph-d">{category.description}</p>
+      <img slot="figure" src="/assets/images/home/dir-goalkeeper.webp" width="1100" height="724" alt="goalkeeper 的揭露與來源標註兩道檢查，各列出依據的法規條文" fetchpriority="high" />
+    </PageHead>
 
-    <!-- hero -->
-    <section class="relative pt-10 pb-14 md:pt-14 md:pb-20 overflow-hidden bg-gradient-to-b from-orange-50/40 to-white">
-      <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
-      <div class="absolute top-20 right-0 w-96 h-96 rounded-full bg-orange-100/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-      <div class="relative max-w-7xl mx-auto px-4 lg:px-6">
-        <CareTag caretag={category.caretag} size="lg" class="mb-4" />
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-          {category.kicker}
-        </p>
-        <h1 class="mt-3 text-3xl md:text-5xl font-bold leading-tight max-w-4xl">
-          {category.label}
-        </h1>
-        <p class="mt-4 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          {category.tagline}
-        </p>
-        <p class="mt-3 text-sm md:text-base text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          {category.description}
-        </p>
-      </div>
+    <section class="wrap">
+      <div class="hubs">{products.map((p) => <ProductCard product={p} variant="hub" />)}</div>
     </section>
 
-    <!-- products grid -->
-    <section class="py-12 md:py-16">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {products.map((p) => <ProductCard product={p} variant="hub" />)}
-        </div>
-      </div>
-    </section>
-
-    <!-- capability cloud -->
     <CapabilityCloud
-      kicker="AI System Capabilities"
       title="我們在 AI 系統能做的事"
       description="AI Agent 設計、企業知識庫 AI 化、稽核與評鑑流程自動化、教育學習系統，每一條都跑過真實案例。"
       capabilities={aiCapabilities}
     />
 
-    <!-- philosophy -->
-    <section class="py-14 md:py-20 bg-neutral-50">
-      <div class="max-w-3xl mx-auto px-4 lg:px-6 text-center">
-        <h2 class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)]">
-          AI 處理判斷、自動化處理重複、人去處理決策
-        </h2>
-        <p class="mt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
-          我們不做「AI 看起來很厲害」的 demo。專業領域裡那些本來要老手才敢下判斷的流程，
-          拆開來寫成規則與提示詞，交給系統每天自己跑；跑完看得到結果，出錯查得出是哪一步。
-          上線之後還會繼續運轉，不是做完就擺著的 PoC。
-        </p>
-      </div>
+    <section class="wrap phil split">
+      <H t="AI 處理判斷、自動化處理重複、人去處理決策" />
+      <div class="body measure"><p>
+        我們不做「AI 看起來很厲害」的 demo。專業領域裡那些本來要老手才敢下判斷的流程，
+        拆開來寫成規則與提示詞，交給系統每天自己跑；跑完看得到結果，出錯查得出是哪一步。
+        上線之後還會繼續運轉，不是做完就擺著的 PoC。
+      </p></div>
     </section>
 
-    <!-- 知識庫入口：名詞解釋 + 情境指南 -->
-    <section class="py-10 border-t border-neutral-100">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <p class="text-sm md:text-base text-[color:var(--color-ink-soft)]">
-          想先查名詞或找情境解法？<a href="/glossary/" class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">名詞解釋</a>與<a href="/guides/" class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">情境指南</a>都在這裡。
-        </p>
-      </div>
+    <section class="wrap kb">
+      <p class="body">
+        想先查名詞或找情境解法？<a href="/glossary/">名詞解釋</a>與<a href="/guides/">情境指南</a>都在這裡。
+      </p>
     </section>
 
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
+<style>
+  .ct { font-weight: 700; margin-top: 1.25rem; }
+  .ct i { font-style: normal; color: var(--color-brand); }
+  .ph-d { margin-top: 0.75rem; max-width: 40rem; color: var(--color-text-soft); }
+  .hubs { border-bottom: 2px solid var(--color-text); }
+  .phil { padding-block: 1rem 3.5rem; }
+  .kb { padding-block: 0 3rem; }
+  .x { margin-top: 1.25rem; }
+  @media (min-width: 64rem) { .phil { padding-block: 2rem 6rem; } }
+</style>

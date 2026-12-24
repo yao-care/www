@@ -1,0 +1,80 @@
+---
+import H from './H.astro';
+// 產品頁的後段：常見問題、延伸閱讀、議題、開發單位、聯絡。
+import { SITE } from '../../site.config';
+import type { Category, Product } from '../../products.config';
+import { TOPICS } from '../../topics.config';
+import ContactBlock from './ContactBlock.astro';
+import Faq from './Faq.astro';
+interface Props {
+  product: Product;
+  category: Category;
+  faqs: readonly { q: string; a: string }[];
+  faqOpen?: boolean;
+  guides: readonly { slug: string; question: string; answer: string }[];
+  terms: readonly { slug: string; term: string; oneLiner: string }[];
+  /** true：延伸閱讀只列標題 */
+  compact?: boolean;
+}
+const { product, category, faqs, faqOpen = true, guides, terms, compact = false } = Astro.props;
+const topics = TOPICS.filter((t) => (t.products as readonly string[]).includes(product.slug));
+const host = product.externalUrl?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+{faqs.length > 0 && <Faq faqs={faqs} open={faqOpen} />}
+
+{(guides.length + terms.length + topics.length > 0) && (
+  <section class="band band-mist">
+    <div class="wrap more">
+      <div>
+        <H t="延伸閱讀" />
+        {!compact && <p class="soft">與 {product.title} 相關的名詞解釋與情境指南</p>}
+      </div>
+      {guides.length > 0 && (
+        <div>
+          <h3 class="h-sub">情境指南</h3>
+          <ul class="list">{guides.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.question}{!compact && <span class="clamp">{g.answer}</span>}</a></li>)}</ul>
+        </div>
+      )}
+      {terms.length + topics.length > 0 && (
+        <div>
+          <h3 class="h-sub">名詞與主題</h3>
+          <ul class="list">
+            {terms.map((t) => <li><a href={`/glossary/${t.slug}/`}>{t.term}{!compact && <span class="clamp">{t.oneLiner}</span>}</a></li>)}
+            {topics.map((t) => <li><a href={`/topics/${t.slug}/`}>{t.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<slot name="news" />
+
+<section class="wrap dev">
+  <h2 class="h-sub">開發與維運</h2>
+  <p class="soft">
+    {product.title} 由<strong>{SITE.legalName}</strong>（{SITE.name}，統一編號 {SITE.taxId}，地址：台中市西區台灣大道二段220號12樓）開發與維運。
+    {host && <>服務網站：<a href={product.externalUrl}>{host}</a>。</>}
+    {product.repoUrl && <>原始碼：<a href={product.repoUrl} rel="noopener">{product.repoUrl.replace('https://github.com/', '')}</a>。</>}
+    聯絡：<a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  </p>
+  <a class="go" href={category.href}>回{category.label}</a>
+</section>
+<ContactBlock intro={false} />
+
+<style>
+  .more { display: grid; gap: 1.75rem; }
+  .more .list { margin-top: 0.5rem; }
+  .dev { padding-block: 3rem; }
+  .dev p { margin-block: 0.5rem; max-width: 60rem; }
+  .dev p a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 0.25em; }
+  @media (min-width: 48rem) {
+    .more { grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+    .more > :first-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 64rem) {
+    .more { grid-template-columns: 4fr 4fr 4fr; gap: 4rem; }
+    .more > :first-child { grid-column: auto; }
+    .dev { padding-block: 4.5rem; }
+  }
+</style>

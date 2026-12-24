@@ -1,0 +1,25 @@
+---
+import H from './H.astro';
+// 問答預設全部展開（2026-09-27 起全站一致）：搜尋與 AI 摘要要求內容對人類立即可見；使用者可自行收合。
+interface Props { faqs: readonly { q: string; a: string }[]; open?: boolean }
+const { faqs, open = true } = Astro.props;
+---
+<section class="band wrap split faq">
+  <H t="常見問題" />
+  <div>
+    {faqs.map((f) => (
+      <details open={open}>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  details { border-top: 1px solid var(--color-rule); }
+  details:last-child { border-bottom: 1px solid var(--color-rule); }
+  summary { position: relative; padding: 1.1rem 2.75rem 1.1rem 0; font-weight: 700; line-height: 1.55; cursor: pointer; }
+  summary::after { content: "+"; position: absolute; right: 0.25rem; top: 0.85rem; font-size: var(--text-base); line-height: 1.4; color: var(--color-brand); }
+  details[open] summary::after { content: "−"; }
+  p { padding-bottom: 1.4rem; color: var(--color-text-soft); max-width: 46rem; }
+</style>

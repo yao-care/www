@@ -39,56 +39,55 @@ const description =
   'yao.care: Drug Repurposing Explorer has one version per country, powered by the TxGNN model (Zitnik Lab, Harvard Medical School). Each is built on that country\'s official medicine data and shows the local licence or registration status. Choose your country to open or launch it.';
 ---
 <BaseLayout title={title} description={description} lang="en">
-  <main class="mx-auto max-w-4xl px-4 py-10">
-    <h1 class="font-bold text-[length:var(--text-3xl)] text-[color:var(--color-ink)]">yao.care: Drug Repurposing Explorer</h1>
-    <div class="mt-4 flex flex-wrap items-center gap-2">
-      <label id="t-ui" for="ui-lang" class="text-[length:var(--text-sm)] text-[color:var(--color-ink-soft)]">Display language</label>
-      <select id="ui-lang" class="rounded-lg border border-[color:var(--color-line)] px-3 py-1 text-[length:var(--text-sm)]">
+  <main class="v26 lp">
+    <h1>yao.care: Drug Repurposing Explorer</h1>
+    <div class="ui">
+      <label id="t-ui" for="ui-lang" class="soft">Display language</label>
+      <select id="ui-lang">
         {uiLangs.map((l) => <option value={l.code} selected={l.code === 'en'}>{l.name}</option>)}
       </select>
     </div>
-    <p id="t-intro" class="mt-3 text-[length:var(--text-lg)] text-[color:var(--color-ink-soft)]">
+    <p id="t-intro" class="intro">
       Predictions come from the TxGNN model published by the Zitnik Lab at Harvard Medical School; this app is built and
       maintained by yao.care. Choose your country. Each country version is built on that country's official medicine data, covers the medicines on
       that list, and shows each medicine's local licence, registration or reimbursement status.
     </p>
 
-    <p id="ehr-note" class="mt-6 rounded-lg border border-[color:var(--color-brand)] bg-[color:var(--color-orange-50)] p-4 text-[length:var(--text-base)]" data-collapsed>
+    <p id="ehr-note" class="ehr" data-collapsed>
       You are launching from an EHR. Choose the country whose medicines you work with, and the app will continue there.
     </p>
 
-    <div id="remembered" class="mt-6" data-collapsed>
-      <p id="t-last" class="text-[length:var(--text-base)] text-[color:var(--color-ink-soft)]">Your last choice:</p>
-      <a id="remembered-link" class="btn-brand mt-2 inline-block" href="#"></a>
+    <div id="remembered" data-collapsed>
+      <p id="t-last" class="soft">Your last choice:</p>
+      <a id="remembered-link" class="act" href="#"></a>
     </div>
 
-    <label id="t-find" for="country-search" class="mt-8 block text-[length:var(--text-base)] font-semibold">Find your country</label>
-    <input id="country-search" type="search" autocomplete="off" placeholder="Type a country name"
-      class="mt-2 w-full rounded-lg border border-[color:var(--color-line)] px-4 py-3 text-[length:var(--text-base)]" />
+    <label id="t-find" for="country-search" class="find">Find your country</label>
+    <input id="country-search" type="search" autocomplete="off" placeholder="Type a country name" />
 
-    <ul id="country-list" class="mt-6 flex flex-col divide-y divide-[color:var(--color-line)] border-y border-[color:var(--color-line)]">
+    <ul id="country-list" class="cl">
       {rows.map((r) => (
-        <li class="country cursor-pointer py-4" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
-          <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <li class="country" data-iso={r.iso2} data-name={`${r.country} ${r.local} ${r.version}`.toLowerCase()}>
+          <div class="top">
             <div>
-              <span class="cname font-semibold text-[length:var(--text-lg)]" data-en={r.country}>{r.country}</span>
-              <span class="ml-2 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">{r.version}</span>
+              <span class="cname" data-en={r.country}>{r.country}</span>
+              <span class="soft">{r.version}</span>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <a class="pick btn-brand" href={r.launch} data-launch={r.launch} data-standalone={r.standalone} data-iso={r.iso2}>Open the app</a>
-              <a class="site-link text-[length:var(--text-sm)] underline" href={r.site} data-iso={r.iso2}>Website</a>
+            <div class="b">
+              <a class="pick act" href={r.launch} data-launch={r.launch} data-standalone={r.standalone} data-iso={r.iso2}>Open the app</a>
+              <a class="site-link" href={r.site} data-iso={r.iso2}>Website</a>
             </div>
           </div>
-          <p class="mt-1 text-[length:var(--text-sm)] text-[color:var(--color-ink-soft)]">
+          <p class="soft">
             <span class="t-data">Data</span>: {r.basis}. <span class="t-lang">Language</span>: <span class="langs" data-langs={r.langs}>{r.lang}</span>.
           </p>
         </li>
       ))}
     </ul>
 
-    <p id="t-disc" class="mt-8 text-[length:var(--text-sm)] text-[color:var(--color-ink-muted)]">
+    <p id="t-disc" class="note">
       For research reference only. The predictions are not medical advice and every drug repurposing candidate needs clinical
-      validation. Developed by <a class="underline" href="/medical/txgnn/">yao.care</a>.
+      validation. Developed by <a href="/medical/txgnn/">yao.care</a>.
     </p>
   </main>
 
@@ -249,3 +248,26 @@ const description =
     })();
   </script>
 </BaseLayout>
+<style>
+  .lp { width: min(100% - 2.5rem, 60rem); margin-inline: auto; padding-block: 2.5rem 4rem; }
+  h1 { font-size: var(--text-title); line-height: 1.25; font-weight: 800; }
+  .ui { margin-block: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  :is(select, input) { min-height: 3rem; padding: 0.5rem 0.9rem; font-size: var(--text-xs); color: var(--color-text); background: var(--color-paper); border: 1px solid var(--color-text-soft); }
+  input { width: 100%; margin-block: 0.5rem 1.5rem; }
+  .ehr { margin-top: 1.5rem; padding: 1.25rem; background: var(--color-mist); font-weight: 600; }
+  #remembered { margin-top: 1.5rem; }
+  .find { display: block; margin-top: 2rem; font-weight: 700; }
+  .cl { display: flex; flex-direction: column; border-bottom: 1px solid var(--color-rule); }
+  .country { padding-block: 1.1rem; border-top: 1px solid var(--color-rule); cursor: pointer; }
+  .country:hover .cname { color: var(--color-brand); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
+  .cname { font-size: var(--text-sm); font-weight: 700; margin-inline-end: 0.5rem; }
+  .b { display: flex; align-items: center; gap: 1.25rem; }
+  /* 按鈕文字由下方腳本換成各國語言，直接在連結上留內距 */
+  .act { padding-inline-start: 1.1rem; align-items: center; gap: 1rem; }
+  .act::after { align-self: stretch; }
+  :global([dir="rtl"]) .act::after { content: "←"; border-left: 0; border-right: 1px solid color-mix(in oklch, var(--color-paper) 45%, transparent); }
+  .site-link, .note a { text-decoration: underline; text-underline-offset: 0.25em; }
+  .country > .soft { margin-top: 0.5rem; }
+  .note { margin-top: 2rem; }
+</style>

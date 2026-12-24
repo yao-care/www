@@ -1,205 +1,121 @@
 ---
 import { SITE } from '../site.config';
-import { CATEGORIES, productsByCategory, LINE_TEAM } from '../products.config';
+import { productsByCategory, LINE_TEAM } from '../products.config';
 import { TOPICS } from '../topics.config';
 
-const medicalProducts = productsByCategory('medical');
-const aiProducts = productsByCategory('ai');
-const careProducts = productsByCategory('care');
-const contactLinks = [
-  { href: '/inquiry/', label: '填寫產品詢問表單' },
-  { href: `mailto:${SITE.email}`, label: SITE.email },
-  { href: LINE_TEAM, label: 'LINE：與工程師聯絡', external: true },
-  { href: LINE_TEAM, label: 'LINE：與團隊聯絡', external: true },
-  { href: SITE.mapsLink, label: SITE.address, external: true },
+type L = { href: string; label: string; ext?: boolean };
+const of = (c: 'medical' | 'ai' | 'care'): L[] => productsByCategory(c).map((p) => ({ href: `/${c}/${p.slug}/`, label: p.slug === 'yaocare' ? '藥提醒' : p.ogTitle }));
+const groups: { t: string; links: L[] }[] = [
+  { t: '智慧醫療', links: [...of('medical'), { href: '/medical/', label: '看全部' }] },
+  { t: 'AI 系統', links: [...of('ai'), { href: '/ai/', label: '看全部' }] },
+  { t: '高齡友善', links: [...of('care'), { href: '/medical/geri/', label: 'Smart Geri 評估' }, { href: '/care/', label: '看全部' }] },
+  {
+    t: '行銷與知識',
+    links: [
+      { href: '/marketing/', label: '數位行銷服務' },
+      { href: '/guides/', label: '情境指南' },
+      { href: '/topics/', label: '議題追蹤' },
+      { href: '/news/', label: '議題追蹤封存' },
+      { href: '/glossary/', label: '知識庫' },
+      { href: '/rss.xml', label: 'RSS 訂閱' },
+    ],
+  },
+  {
+    t: '聯絡',
+    links: [
+      { href: '/inquiry/', label: '填寫產品詢問表單' },
+      { href: `mailto:${SITE.email}`, label: SITE.email },
+      { href: LINE_TEAM, label: 'LINE：與工程師聯絡', ext: true },
+      { href: LINE_TEAM, label: 'LINE：與團隊聯絡', ext: true },
+      { href: SITE.mapsLink, label: SITE.address, ext: true },
+    ],
+  },
+];
+// 全站內鏈：九個主題頁，以及對應 seo-ops scenarios 的常查頁
+const topics: L[] = TOPICS.map((t) => ({ href: `/topics/${t.slug}/`, label: t.title }));
+const lookups: L[] = [
+  { href: '/glossary/llm/', label: '大型語言模型 LLM' },
+  { href: '/glossary/ai-agent/', label: 'AI Agent' },
+  { href: '/glossary/rag/', label: 'RAG 檢索增強生成' },
+  { href: '/glossary/smart-on-fhir/', label: 'SMART on FHIR' },
+  { href: '/guides/fhir-connectathon/', label: 'FHIR 聯測要準備什麼' },
+  { href: '/glossary/asq3/', label: 'ASQ-3' },
+  { href: '/guides/child-development-delay/', label: '2 歲還不太會說話' },
+  { href: '/guides/asq3-scoring-guide/', label: 'ASQ-3 怎麼計分' },
+  { href: '/topics/healthcare-marketing-compliance/', label: '醫療廣告法規' },
 ];
 const year = new Date().getFullYear();
 ---
-<footer class="bg-neutral-50 border-t border-neutral-200">
-  <div class="max-w-7xl mx-auto px-4 lg:px-6 py-14 md:py-20">
-    <div class="grid gap-10 md:gap-12 md:grid-cols-12">
-      <!-- brand block -->
-      <div class="md:col-span-3">
-        <a href="/" class="inline-flex items-center" aria-label="yao.care 首頁">
-          <img
-            src="/assets/images/logo.svg"
-            alt="yao.care logo"
-            class="h-10 w-auto"
-            width="167" height="40"
-          />
-        </a>
-        <p class="mt-5 max-w-md text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-          yao.care 用 AI 與自動化接手專業領域裡的硬問題。
-          智慧醫療、AI 系統、高齡友善、數位行銷四條業務線，
-          旗下涵蓋藥提醒、AI 華佗、TxGNN、ODS 公文 AI、Smart Func/Geri/Pedi 評估、長者友善無接觸報到、情報自動化、評鑑稽核、TRIZ、整合行銷等服務。
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href={SITE.lineLink} target="_blank" rel="noopener" class="btn-line">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.92 2 10.74c0 4.32 3.55 7.94 8.35 8.62l1.06.15.13-.97-.07-.71c.08-.47-.31-.91-.78-.97l-.16-.02C5.83 16.27 3 13.81 3 10.74 3 6.48 7.03 3 12 3s9 3.48 9 7.74c0 4.26-4.03 7.74-9 7.74h-.5l-3.83 2.41a.5.5 0 0 1-.74-.55l.84-3.07A9.06 9.06 0 0 0 22 10.74C22 5.92 17.52 2 12 2z"/></svg>
-            加入 LINE
-          </a>
-          <a href={`mailto:${SITE.email}`} class="btn-brand">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            來信詢問
-          </a>
-        </div>
-      </div>
-
-      <!-- 智慧醫療 -->
-      <div class="md:col-span-2">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-4">智慧醫療</p>
-        <ul class="space-y-3">
-          {medicalProducts.map((p) => (
-            <li>
-              <a href={`/medical/${p.slug}/`} class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">
-                {p.ogTitle}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/medical/" class="text-sm font-medium text-[color:var(--color-brand)] hover:underline">看全部 →</a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- AI 系統 -->
-      <div class="md:col-span-2">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-4">AI 系統</p>
-        <ul class="space-y-3">
-          {aiProducts.map((p) => (
-            <li>
-              <a href={`/ai/${p.slug}/`} class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">
-                {p.ogTitle}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/ai/" class="text-sm font-medium text-[color:var(--color-brand)] hover:underline">看全部 →</a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- 高齡友善 -->
-      <div class="md:col-span-2">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-4">高齡友善</p>
-        <ul class="space-y-3">
-          {careProducts.map((p) => (
-            <li>
-              <a href={`/care/${p.slug}/`} class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">
-                {p.ogTitle}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/medical/geri/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">
-              Smart Geri 評估
-            </a>
-          </li>
-          <li>
-            <a href="/care/" class="text-sm font-medium text-[color:var(--color-brand)] hover:underline">看全部 →</a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- 數位行銷 + 議題追蹤 -->
-      <div class="md:col-span-1">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-4">行銷</p>
-        <ul class="space-y-3">
-          <li>
-            <a href="/marketing/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">數位行銷服務</a>
-          </li>
-          <li>
-            <a href="/guides/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">情境指南</a>
-          </li>
-          <li>
-            <a href="/topics/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">議題追蹤</a>
-          </li>
-          <li>
-            <a href="/news/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">議題追蹤封存</a>
-          </li>
-          <li>
-            <a href="/glossary/" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">知識庫</a>
-          </li>
-          <li>
-            <a href="/rss.xml" class="text-base text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">RSS 訂閱</a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- contact -->
-      <div class="md:col-span-2">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-4">聯絡</p>
-        <ul class="space-y-3">
-          {contactLinks.map((l) => (
-            <li>
-              <a
-                href={l.href}
-                {...l.external ? { target: '_blank', rel: 'noopener' } : {}}
-                class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors leading-snug"
-              >{l.label}</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-
-    <!-- 主題（9 個角度式彙整頁，全站內鏈；2026-07-15 內容重構 Phase 1） -->
-    <div class="mt-10 pt-6 border-t border-neutral-200">
-      <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-3">主題</p>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">
-        {TOPICS.map((t) => (
-          <a href={`/topics/${t.slug}/`} class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">{t.title}</a>
-        ))}
-      </div>
-    </div>
-
-    <!-- 常被查的名詞與指南（全站內鏈；對應 seo-ops scenarios 三個「頁面已存在、沒排上」的情境） -->
-    <div class="mt-6 pt-6 border-t border-neutral-200">
-      <p class="text-xs font-semibold tracking-widest uppercase text-[color:var(--color-brand)] mb-3">常被查</p>
-      <div class="flex flex-wrap gap-x-4 gap-y-2">
-          <a href="/glossary/llm/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">大型語言模型 LLM</a>
-        <a href="/glossary/ai-agent/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">AI Agent</a>
-        <a href="/glossary/rag/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">RAG 檢索增強生成</a>
-        <a href="/glossary/smart-on-fhir/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">SMART on FHIR</a>
-        <a href="/guides/fhir-connectathon/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">FHIR 聯測要準備什麼</a>
-        <a href="/glossary/asq3/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">ASQ-3</a>
-        <a href="/guides/child-development-delay/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">2 歲還不太會說話</a>
-        <a href="/guides/asq3-scoring-guide/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">ASQ-3 怎麼計分</a>
-        <a href="/topics/healthcare-marketing-compliance/" class="text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)] transition-colors">醫療廣告法規</a>
-      </div>
-    </div>
-
-    <!-- bottom -->
-    <div class="mt-12 pt-6 border-t border-neutral-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-sm text-[color:var(--color-ink-muted)]">
-      <p>© 2020–{year} yao.care. All rights reserved.</p>
+<footer class="site-foot">
+  <div class="in">
+    <div class="who">
+      <a href="/" aria-label="yao.care 首頁"><img src="/assets/images/logo.svg" alt="yao.care logo" width="167" height="40" loading="lazy" /></a>
       <p>
-        Built with
-        <span class="text-[color:var(--color-ink-soft)]">Astro · Tailwind · D3</span>
+        yao.care 用 AI 與自動化接手專業領域裡的硬問題。智慧醫療、AI 系統、高齡友善、數位行銷四條業務線，
+        旗下涵蓋藥提醒、AI 華佗、TxGNN、ODS 公文 AI、Smart Func/Geri/Pedi 評估、長者友善無接觸報到、情報自動化、評鑑稽核、TRIZ、整合行銷等服務。
+      </p>
+      <p class="do">
+        <a class="bubble" href={SITE.lineLink} target="_blank" rel="noopener">加入 LINE</a>
+        <a class="go" href={`mailto:${SITE.email}`}>來信詢問</a>
       </p>
     </div>
+    <div class="cols">
+      {groups.map((g) => (
+        <details>
+          <summary>{g.t}</summary>
+          <ul>{g.links.map((l) => <li><a href={l.href} {...l.ext ? { target: '_blank', rel: 'noopener' } : {}}>{l.label}</a></li>)}</ul>
+        </details>
+      ))}
+    </div>
+    <div class="runs">
+      <details><summary>主題</summary><ul>{topics.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></details>
+      <details><summary>常被查</summary><ul>{lookups.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></details>
+    </div>
+    <p class="end">© 2020–{year} yao.care. All rights reserved.</p>
   </div>
 </footer>
 
-<button
-  type="button"
-  id="back-to-top"
-  class="fixed bottom-6 right-6 w-11 h-11 rounded-full bg-[color:var(--color-brand)] text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition"
-  aria-label="回到頂部"
->
-  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
-</button>
+<button type="button" id="back-to-top" class="totop" aria-label="回到頂部" hidden>↑</button>
+
+<style>
+  .site-foot { background: var(--color-mist); color: var(--color-text); font-size: var(--text-xs); line-height: 1.6; }
+  .in { width: min(100% - 2.5rem, 80rem); margin-inline: auto; padding-block: 3rem 2rem; }
+  .who p { margin-top: 1rem; color: var(--color-text-soft); }
+  .who .do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .cols { margin-top: 2rem; }
+  summary { display: flex; justify-content: space-between; align-items: center; min-height: 3.4rem; border-top: 1px solid var(--color-rule); font-weight: 700; cursor: pointer; }
+  summary::after { content: "+"; font-size: var(--text-base); font-weight: 400; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details ul { padding-bottom: 1rem; }
+  li a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-text-soft); overflow-wrap: anywhere; }
+  li a:hover { color: var(--color-brand-deep); }
+  .end { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-rule); color: var(--color-text-soft); }
+  .totop { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; width: 3rem; height: 3rem; background: var(--color-text); color: var(--color-paper); font-size: var(--text-sm); cursor: pointer; }
+  .totop[hidden] { display: none; }
+
+  /* 電腦版：全部攤開成欄，不需要點 */
+  @media (min-width: 64rem) {
+    .in { padding-block: 5rem 2.5rem; }
+    .who { display: grid; grid-template-columns: 12rem 1fr auto; gap: 3rem; align-items: start; }
+    .who p { margin: 0; max-width: 44rem; }
+    .cols { margin-top: 3.5rem; display: grid; grid-template-columns: 1.3fr 1.1fr 1.1fr 0.9fr 1.3fr; gap: 2rem; }
+    .cols details::details-content, .runs details::details-content { content-visibility: visible; display: block; height: auto; }
+    summary { pointer-events: none; border-top: 2px solid var(--color-text); }
+    summary::after, details[open] summary::after { content: none; }
+    .cols li a { min-height: 2.4rem; line-height: 1.45; }
+    .runs { margin-top: 1rem; }
+    .runs details { display: grid; grid-template-columns: 8rem 1fr; border-top: 1px solid var(--color-rule); padding-block: 0.75rem; }
+    .runs summary { border: 0; align-items: start; min-height: 0; padding-top: 0.45rem; }
+    .runs ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; padding: 0; }
+  }
+</style>
 
 <script>
   const btn = document.getElementById('back-to-top');
-  window.addEventListener('scroll', () => {
-    if (!btn) return;
-    if (window.scrollY > 400) {
-      btn.classList.remove('opacity-0', 'pointer-events-none');
-      btn.classList.add('opacity-100');
-    } else {
-      btn.classList.add('opacity-0', 'pointer-events-none');
-      btn.classList.remove('opacity-100');
-    }
-  });
-  btn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  addEventListener('scroll', () => { if (btn) btn.hidden = scrollY < 1200; }, { passive: true });
+  btn?.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  // 電腦版 summary 不可點也不該停留焦點
+  const wide = matchMedia('(min-width: 64rem)');
+  const sync = () => document.querySelectorAll<HTMLElement>('.site-foot summary').forEach((s) => { s.tabIndex = wide.matches ? -1 : 0; });
+  sync(); wide.addEventListener('change', sync);
 </script>

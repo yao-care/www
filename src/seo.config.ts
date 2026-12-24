@@ -60,7 +60,10 @@ export const ORG_AWARDS: readonly string[] = [
 
 /** 發明專利 — 對應 Organization.owns / 頁面實績區塊 */
 export const ORG_PATENT = {
-  number: 'TW202202123A',
+  /** 公告號（2021-12-11 獲證）；與公開號為同一申請案 TW109122681（2026-12-24 對過 Google Patents 兩筆紀錄） */
+  number: 'TWI749621B',
+  /** 公開號（2022-01-16 公開） */
+  publication: 'TW202202123A',
   name: '用藥提醒與回報系統及其實施方法',
   /** 被後續專利引用次數（第三方技術背書，可於全球專利檢索系統查證） */
   citedBy: 2,

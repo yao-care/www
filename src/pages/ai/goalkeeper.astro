@@ -1,9 +1,9 @@
 ---
+import H from '../../components/v26/H.astro';
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import ProductHero from '../../components/products/ProductHero.astro';
 import ProductCta from '../../components/products/ProductCta.astro';
 import ProductNews from '../../components/news/ProductNews.astro';
-import RelatedTopics from '../../components/products/RelatedTopics.astro';
 import { PRODUCT_BY_SLUG } from '../../products.config';
 
 const product = PRODUCT_BY_SLUG.goalkeeper;
@@ -29,165 +29,95 @@ const statuses = [
   { tone: 'red', s: 'fail', body: '未通過，建議擋下。' },
   { tone: 'neutral', s: 'error', body: '無法判定，需人工覆核（error ≠ pass）。' },
 ];
-const dot: Record<string, string> = {
-  emerald: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-500', neutral: 'bg-neutral-400',
-};
+const SIG: Record<string, string> = { emerald: 'sig-pass', amber: 'sig-warn', red: 'sig-stop', neutral: '' };
 
 const curl = `curl -X POST "https://goalkeeper.yao.care/medical/validate" \\
   -H "X-API-Key: <你的金鑰>" -H "content-type: application/json" \\
   -d '{"content":"本內容由 AI 生成，可能有誤，僅供參考，必要時由醫事人員確認。","audience":"patient"}'`;
 ---
 <ProductLayout slug="goalkeeper">
-  <ProductHero product={product}>
+  <ProductHero product={product} facts={stats}>
     <Fragment slot="hero-extras">
-      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
-        {stats.map((s) => (
-          <div class="rounded-xl bg-white border border-neutral-200 px-4 py-3 md:px-5 md:py-4 shadow-sm">
-            <div class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)] tabular-nums">
-              {s.value}
-              <span class="text-sm font-medium text-[color:var(--color-ink-soft)] ml-1">{s.unit}</span>
-            </div>
-            <div class="text-xs text-[color:var(--color-ink-soft)] mt-0.5">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href={product.externalUrl} target="_blank" rel="noopener" class="btn-brand">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          看線上服務
-        </a>
-        <a href="mailto:service@yao.care" class="inline-flex items-center gap-2 px-6 py-3 rounded-md font-medium border-2 border-neutral-300 text-[color:var(--color-ink)] hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          申請串接 / API 金鑰
-        </a>
-      </div>
+      <p class="links">
+        <a class="act" href={product.externalUrl} target="_blank" rel="noopener"><span>看線上服務</span></a>
+        <a class="go" href="mailto:service@yao.care">申請串接 / API 金鑰</a>
+      </p>
     </Fragment>
+    <img slot="figure" src="/assets/images/home/dir-goalkeeper.webp" width="1100" height="724" alt="goalkeeper 的揭露與來源標註兩道檢查，各列出依據的法規條文" fetchpriority="high" />
   </ProductHero>
 
-  <!-- 是什麼 / 不是什麼 -->
-  <section class="py-12 md:py-16">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="grid md:grid-cols-2 gap-6 md:gap-8">
-        <div class="rounded-2xl bg-white border-l-4 border-emerald-500 p-6 md:p-8 shadow-sm">
-          <h3 class="text-lg md:text-xl font-bold text-[color:var(--color-ink)]">✅ 是一個「查核器」</h3>
-          <p class="mt-3 text-sm md:text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-            送進 AI 產出的醫療內容，回傳<strong class="text-[color:var(--color-ink)]">五道檢查各自的狀態</strong>（pass / warning / fail / error）與依據法條。
-          </p>
+  <section class="band band-mist">
+    <div class="wrap">
+      <div class="pair isnot">
+        <div>
+          <H as="h3" t="是一個「查核器」" />
+          <p>送進 AI 產出的醫療內容，回傳<strong>五道檢查各自的狀態</strong>（pass / warning / fail / error）與依據法條。</p>
         </div>
-        <div class="rounded-2xl bg-white border-l-4 border-neutral-400 p-6 md:p-8 shadow-sm">
-          <h3 class="text-lg md:text-xl font-bold text-[color:var(--color-ink)]">❌ 不是「放行決策器」</h3>
-          <p class="mt-3 text-sm md:text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-            它<strong class="text-[color:var(--color-ink)]">不會</strong>回你「可以發 / 不可以發」——整體放行與否，由你依各關卡狀態自行決定。
-          </p>
+        <div>
+          <H as="h3" t="不是「放行決策器」" />
+          <p>它<strong>不會</strong>回你「可以發 / 不可以發」——整體放行與否，由你依各關卡狀態自行決定。</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 誰會用 -->
-  <section class="pb-2">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <p class="text-base md:text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
-        典型使用者是<strong class="text-[color:var(--color-ink)]">在醫療內容產製流程中導入 AI 的團隊</strong>：
+      <p class="who">
+        典型使用者是<strong>在醫療內容產製流程中導入 AI 的團隊</strong>：
         醫療 AI 內容／衛教平台開發者、數位健康服務商，以及醫療機構的資訊與法遵團隊。
         他們把 goalkeeper 接在「AI 產出」與「對外發布」之間，做一道依台灣法規的自動把關。AI agent 也能透過 MCP 介接。
       </p>
     </div>
   </section>
 
-  <!-- 五道檢查 -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Five Checkpoints</p>
-        <h2 class="section-title mt-2">五道檢查，每道綁台灣法源</h2>
-        <p class="section-subtitle">依衛福部《醫療機構應用生成式人工智慧指引》(115.05.29) 等多部法律，每道檢查綁多條法源</p>
-      </div>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-        {checks.map((c) => (
-          <div class="rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-            <div class="flex items-center gap-2">
-              <code class="text-xs font-mono text-[color:var(--color-brand)]">{c.id}</code>
-            </div>
-            <h3 class="mt-1 text-lg font-bold text-[color:var(--color-ink)]">{c.name}</h3>
-            <p class="mt-2 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{c.body}</p>
-            <p class="mt-3 pt-3 border-t border-neutral-100 text-xs text-[color:var(--color-ink-muted)]">依據：{c.law}</p>
-          </div>
-        ))}
-      </div>
+  <section class="band wrap">
+    <div class="sec-h"><H t="五道檢查，每道綁台灣法源" /><p>依衛福部《醫療機構應用生成式人工智慧指引》(115.05.29) 等多部法律，每道檢查綁多條法源</p></div>
+    <div class="rows">
+      {checks.map((c) => (
+        <div><div><h3>{c.name}</h3><code>{c.id}</code></div><div><p>{c.body}</p><p class="law">依據：{c.law}</p></div></div>
+      ))}
     </div>
   </section>
 
-  <RelatedTopics product="goalkeeper" />
-
-  <!-- 判讀鐵則 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-5xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Reading the Result</p>
-        <h2 class="section-title mt-2">判讀鐵則</h2>
-        <p class="section-subtitle">不可只看 <code class="font-mono text-sm">summary.fail === 0</code> 就放行；<code class="font-mono text-sm">error ≠ pass</code></p>
+  <section class="band band-mist">
+    <div class="wrap">
+      <div class="sec-h"><H t="判讀鐵則" /><p>不可只看 <code>summary.fail === 0</code> 就放行；<code>error ≠ pass</code></p></div>
+      <div class="signals st">
+        {statuses.map((st) => <div class={SIG[st.tone]}><p class="k"><code>{st.s}</code></p><p>{st.body}</p></div>)}
       </div>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        {statuses.map((st) => (
-          <div class="rounded-xl bg-white border border-neutral-200 p-5 text-center shadow-sm">
-            <span class:list={['inline-block w-3 h-3 rounded-full mb-2', dot[st.tone]]}></span>
-            <div class="font-mono text-sm font-bold text-[color:var(--color-ink)]">{st.s}</div>
-            <p class="mt-1 text-xs text-[color:var(--color-ink-soft)] leading-relaxed">{st.body}</p>
-          </div>
-        ))}
-      </div>
-      <p class="mt-6 text-center text-sm text-[color:var(--color-ink-soft)]">
-        建議策略：<strong class="text-[color:var(--color-ink)]">全 pass</strong> 才自動放行、<strong class="text-[color:var(--color-ink)]">任一 fail</strong> 擋下、<strong class="text-[color:var(--color-ink)]">任一 warning / error</strong> 轉人工覆核。
+      <p class="tip">
+        建議策略：<strong>全 pass</strong> 才自動放行、<strong>任一 fail</strong> 擋下、<strong>任一 warning / error</strong> 轉人工覆核。
       </p>
     </div>
   </section>
 
-  <!-- 串接 -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-5xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Integration</p>
-        <h2 class="section-title mt-2">一支 API，AI agent 也能用</h2>
-        <p class="section-subtitle">REST API 與 MCP Server 同網址、同金鑰；最小呼叫如下</p>
-      </div>
-      <pre class="rounded-xl bg-neutral-900 text-neutral-100 text-xs md:text-sm p-5 md:p-6 overflow-x-auto leading-relaxed"><code>{curl}</code></pre>
-      <div class="mt-6 grid sm:grid-cols-3 gap-4">
-        <div class="rounded-xl bg-white border border-neutral-200 p-5">
-          <code class="text-xs font-mono text-[color:var(--color-brand)]">POST /medical/validate</code>
-          <p class="mt-2 text-sm text-[color:var(--color-ink-soft)]">送進要查核的內容，回報各關卡的狀態。</p>
-        </div>
-        <div class="rounded-xl bg-white border border-neutral-200 p-5">
-          <code class="text-xs font-mono text-[color:var(--color-brand)]">GET /medical/describe</code>
-          <p class="mt-2 text-sm text-[color:var(--color-ink-soft)]">查可帶參數、關卡清單與依據法條（不需金鑰）。</p>
-        </div>
-        <div class="rounded-xl bg-white border border-neutral-200 p-5">
-          <code class="text-xs font-mono text-[color:var(--color-brand)]">POST /mcp</code>
-          <p class="mt-2 text-sm text-[color:var(--color-ink-soft)]">MCP Server，供 AI agent 串接。</p>
-        </div>
-      </div>
-      <p class="mt-8 text-center text-sm md:text-base text-[color:var(--color-ink-soft)]">
+  <section class="band wrap">
+    <div class="sec-h"><H t="一支 API，AI agent 也能用" /><p>REST API 與 MCP Server 同網址、同金鑰；最小呼叫如下</p></div>
+    <pre tabindex="0"><code>{curl}</code></pre>
+    <div class="ruled n3 api">
+      <div><p class="k"><code>POST /medical/validate</code></p><p>送進要查核的內容，回報各關卡的狀態。</p></div>
+      <div><p class="k"><code>GET /medical/describe</code></p><p>查可帶參數、關卡清單與依據法條（不需金鑰）。</p></div>
+      <div><p class="k"><code>POST /mcp</code></p><p>MCP Server，供 AI agent 串接。</p></div>
+    </div>
+    <div class="body">
+      <p>
         完整欄位、判讀鐵則與 curl 範例見
-        <a href="https://goalkeeper.yao.care/docs/api" class="font-medium text-[color:var(--color-brand)] underline">goalkeeper API 串接手冊</a>；
+        <a href="https://goalkeeper.yao.care/docs/api">goalkeeper API 串接手冊</a>；
         五道檢查對應的台灣法源見
-        <a href="https://goalkeeper.yao.care/docs/compliance" class="font-medium text-[color:var(--color-brand)] underline">合規與稽核依據</a>。
+        <a href="https://goalkeeper.yao.care/docs/compliance">合規與稽核依據</a>。
       </p>
     </div>
   </section>
 
-  <!-- 隱私與稽核 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-4xl mx-auto px-4 lg:px-6 text-[color:var(--color-ink)] leading-relaxed">
-      <h2 class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)]">隱私優先、可稽核重現</h2>
-      <p class="mt-4 text-base md:text-lg">
-        呼叫端送原文，服務<strong>先在內部去識別化</strong>，全程在遮罩後文本上判定；
-        <strong>原文與個資原值永不寫入稽核</strong>，稽核只存遮罩文雜湊（HMAC）+ 各關卡狀態摘要。
-      </p>
-      <p class="mt-4 text-base md:text-lg">
-        每次查核留一筆紀錄（request_id / 規範版本 / 各關卡狀態 / 時間，不含原文），
-        租戶可用 <code class="font-mono text-sm">GET /medical/audit</code> 自助調閱自己的紀錄；規範版本可鎖定，確保判讀可重現。
-      </p>
+  <section class="band band-mist">
+    <div class="wrap split">
+      <H t="隱私優先、可稽核重現" />
+      <div class="body measure">
+        <p>
+          呼叫端送原文，服務<strong>先在內部去識別化</strong>，全程在遮罩後文本上判定；
+          <strong>原文與個資原值永不寫入稽核</strong>，稽核只存遮罩文雜湊（HMAC）+ 各關卡狀態摘要。
+        </p>
+        <p>
+          每次查核留一筆紀錄（request_id / 規範版本 / 各關卡狀態 / 時間，不含原文），
+          租戶可用 <code>GET /medical/audit</code> 自助調閱自己的紀錄；規範版本可鎖定，確保判讀可重現。
+        </p>
+      </div>
     </div>
   </section>
 
@@ -199,3 +129,16 @@ const curl = `curl -X POST "https://goalkeeper.yao.care/medical/validate" \\
 
   <ProductNews slot="news" target="goalkeeper" />
 </ProductLayout>
+<style>
+  code { overflow-wrap: anywhere; }
+  .isnot p { margin-top: 0.75rem; }
+  .who { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-rule); }
+  .rows code { color: var(--color-text-soft); }
+  .rows .law { margin-top: 0.3rem; color: var(--color-text); }
+  .signals .k { margin: 0; color: var(--color-text); }
+  .tip { margin-top: 2rem; }
+  pre { padding: 1.25rem; background: var(--color-text); color: var(--color-paper); font-size: var(--text-xs); line-height: 1.7; overflow-x: auto; }
+  .api { margin-block: 2rem 1.5rem; }
+  .api .k { margin: 0; color: var(--color-text); }
+  @media (min-width: 64rem) { .st { grid-template-columns: repeat(4, 1fr); } pre { padding: 2rem 2.5rem; } }
+</style>

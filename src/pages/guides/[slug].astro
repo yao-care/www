@@ -1,8 +1,12 @@
 ---
+import { phrase } from '../../lib/phrase';
+import H from '../../components/v26/H.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import FooterLinks from '../../components/FooterLinks.astro';
-import ContactMap from '../../components/ContactMap.astro';
+import ContactBlock from '../../components/v26/ContactBlock.astro';
+import Faq from '../../components/v26/Faq.astro';
+import PageHead from '../../components/v26/PageHead.astro';
 import ProductCard from '../../components/products/ProductCard.astro';
 import InstitutionEntry from '../../components/products/InstitutionEntry.astro';
 import { GUIDE_INSTITUTION } from '../../institution-entry.config';
@@ -70,166 +74,76 @@ const jsonLd = {
 ---
 <BaseLayout title={pageTitle} description={pageDescription} ogType="article" jsonLd={jsonLd}>
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-3xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <a href="/guides/" class="hover:text-[color:var(--color-brand)]">指南</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">{guide.question}</span>
-    </div>
-
-    <article class="max-w-3xl mx-auto px-4 lg:px-6 py-8 md:py-12">
-      <h1 class="text-3xl md:text-4xl font-bold leading-tight">{guide.question}</h1>
-
-      <!-- direct answer -->
-      <p class="mt-5 text-lg md:text-xl text-[color:var(--color-ink)] leading-relaxed font-medium border-l-4 border-[color:var(--color-brand)] pl-4">
-        {guide.answer}
-      </p>
-
+  <main class="v26">
+    <PageHead crumbs={[{ href: '/guides/', label: '指南' }]} here={guide.question} title={guide.question} lead={guide.answer} small>
       {guide.definitionLink && (
-        <p class="mt-4 text-base text-[color:var(--color-ink-soft)]">
-          {guide.definitionLink.lead}
-          <a href={`/glossary/${guide.definitionLink.slug}/`} class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">{guide.definitionLink.label}</a>
-        </p>
+        <p class="df body">{guide.definitionLink.lead}<a href={`/glossary/${guide.definitionLink.slug}/`}>{guide.definitionLink.label}</a></p>
       )}
+      {guide.searchPhrases.length > 0 && <p class="note">常見問法：{guide.searchPhrases.join('、')}</p>}
+    </PageHead>
 
-      {guide.searchPhrases.length > 0 && (
-        <p class="mt-4 text-xs text-[color:var(--color-ink-muted)]">
-          常見問法：{guide.searchPhrases.join('、')}
-        </p>
-      )}
-
-      <!-- sections -->
-      <div class="mt-10 space-y-10">
+    <div class="wrap art">
+      <article class="main">
         {guide.sections.map((s, i) => (
           <>
           <section>
-            <h2 class="text-xl md:text-2xl font-bold text-[color:var(--color-ink)]">{s.heading}</h2>
-            {s.paragraphs && (
-              <div class="mt-3 space-y-3 text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-                {s.paragraphs.map((p) => <p>{p}</p>)}
-              </div>
-            )}
-            {s.bullets && (
-              <ul class="mt-4 space-y-2.5">
-                {s.bullets.map((b) => (
-                  <li class="flex items-start gap-2.5 text-[color:var(--color-ink)]">
-                    <svg class="w-5 h-5 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {s.toolLink && (
-              <p class="mt-4 text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-                {s.toolLink.before}<a href={s.toolLink.href} class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">{s.toolLink.label}</a>{s.toolLink.after}
-              </p>
-            )}
+            <h2 class="kp" set:html={phrase(s.heading)} />
+            {s.paragraphs && <div class="body">{s.paragraphs.map((p) => <p>{p}</p>)}</div>}
+            {s.bullets && <ul class="ticks bl">{s.bullets.map((b) => <li>{b}</li>)}</ul>}
+            {s.toolLink && <p class="df body">{s.toolLink.before}<a href={s.toolLink.href}>{s.toolLink.label}</a>{s.toolLink.after}</p>}
           </section>
           {i === entryAfter && <InstitutionEntry entry={GUIDE_INSTITUTION[guide.slug]} />}
           </>
         ))}
-      </div>
 
-      {guide.externalResources && guide.externalResources.length > 0 && (
-        <div class="mt-10 pt-6 border-t border-neutral-200 text-sm text-[color:var(--color-ink-soft)]">
-          <p class="font-medium text-[color:var(--color-ink)] mb-2">延伸資源</p>
-          {guide.externalResources.map((r) => (
-            <p class="leading-relaxed">
-              {r.before}{' '}
-              <a href={r.url} target="_blank" rel="noopener" class="text-[color:var(--color-brand)] hover:underline underline-offset-2">{r.label}</a>
-              {r.after}
-            </p>
-          ))}
-        </div>
-      )}
-      {guide.sources && guide.sources.length > 0 && (
-        <div class="mt-10 pt-6 border-t border-neutral-200 text-sm text-[color:var(--color-ink-soft)]">
-          <p class="font-medium text-[color:var(--color-ink)] mb-2">參考來源</p>
-          <ul class="space-y-1.5">
-            {guide.sources.map((s) => (
-              <li>
-                <a href={s.url} target="_blank" rel="noopener" class="text-[color:var(--color-brand)] hover:underline underline-offset-2">{s.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </article>
-
-    <!-- tool callout + related products -->
-    {related.length > 0 && (
-      <section class="py-12 md:py-16 bg-neutral-50">
-        <div class="max-w-7xl mx-auto px-4 lg:px-6">
-          <div class="mb-8 max-w-3xl mx-auto">
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">yao.care 怎麼幫上忙</p>
-            {guide.toolIntro && (
-              <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink)] leading-relaxed">{guide.toolIntro}</p>
-            )}
+        {guide.externalResources && guide.externalResources.length > 0 && (
+          <div class="src body">
+            <p><strong>延伸資源</strong></p>
+            {guide.externalResources.map((r) => <p>{r.before}{' '}<a href={r.url} target="_blank" rel="noopener">{r.label}</a>{r.after}</p>)}
           </div>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-            {related.map((p) => <ProductCard product={p} variant="preview" />)}
+        )}
+        {guide.sources && guide.sources.length > 0 && (
+          <div class="src">
+            <p><strong>參考來源</strong></p>
+            <ul class="body">{guide.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
           </div>
+        )}
+      </article>
+
+      <aside>
+        {terms.length > 0 && (
+          <div>
+            <p class="h-sub">相關名詞解釋</p>
+            <ul class="list">{terms.map((t) => <li><a href={`/glossary/${t.slug}/`}>{t.term}</a></li>)}</ul>
+          </div>
+        )}
+        <div>
+          {topicOf && <p><a class="go" href={`/topics/${topicOf.slug}/`}>所屬主題：{topicOf.title}</a></p>}
+          <p><a class="go" href="/guides/">看更多情境指南</a></p>
         </div>
-      </section>
-    )}
-
-    <!-- FAQ -->
-    {guide.faqs.length > 0 && (
-      <section class="py-14 md:py-20">
-        <div class="max-w-3xl mx-auto px-4 lg:px-6">
-          <div class="mb-8">
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">FAQ</p>
-            <h2 class="mt-2 text-2xl md:text-3xl font-bold">常見問題</h2>
-          </div>
-          <div class="space-y-3">
-            {guide.faqs.map((f) => (
-              <details class="group rounded-xl bg-white border border-neutral-200 shadow-sm overflow-hidden" open>
-                <summary class="cursor-pointer p-5 md:p-6 flex items-start gap-4 list-none">
-                  <span class="flex-1 font-bold text-[color:var(--color-ink)]">{f.q}</span>
-                  <svg class="shrink-0 w-5 h-5 mt-0.5 text-[color:var(--color-ink-soft)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                </summary>
-                <div class="px-5 md:px-6 pb-5 md:pb-6 pt-0 text-[color:var(--color-ink-soft)] leading-relaxed border-t border-neutral-100">
-                  <p class="pt-4">{f.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-
-          {terms.length > 0 && (
-            <div class="mt-10 pt-6 border-t border-neutral-200">
-              <p class="text-sm font-medium text-[color:var(--color-ink)] mb-3">相關名詞解釋</p>
-              <div class="flex flex-wrap gap-2">
-                {terms.map((t) => (
-                  <a href={`/glossary/${t.slug}/`} class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">
-                    {t.term}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-    )}
-
-    <!-- back -->
-    <div class="max-w-3xl mx-auto px-4 lg:px-6 pb-12">
-      {topicOf && (
-        <p class="mb-3">
-          <a href={`/topics/${topicOf.slug}/`} class="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline underline-offset-2">
-            所屬主題：{topicOf.title}
-          </a>
-        </p>
-      )}
-      <a href="/guides/" class="inline-flex items-center gap-2 text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        看更多情境指南
-      </a>
+      </aside>
     </div>
 
-    <ContactMap />
+    {related.length > 0 && (
+      <section class="band band-mist">
+        <div class="wrap split">
+          <div>
+            <H as="p" t="yao.care 怎麼幫上忙" />
+            {guide.toolIntro && <p class="d">{guide.toolIntro}</p>}
+          </div>
+          <div>{related.map((p) => <ProductCard product={p} variant="preview" />)}</div>
+        </div>
+      </section>
+    )}
+
+    {guide.faqs.length > 0 && <Faq faqs={guide.faqs} />}
+
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
+<style>
+  .df { margin-top: 1rem; }
+  .bl { margin-top: 1rem; }
+  .d { margin-top: 0.75rem; }
+</style>

@@ -38,7 +38,7 @@
      FONT STACK — system + CJK fallback.
      ────────────────────────────────────────────────────────── */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-               "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC",
+               "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC",
                "Microsoft JhengHei", "微軟正黑體", system-ui, sans-serif;
   --font-display: var(--font-sans);
 
@@ -100,4 +100,24 @@
   --color-medium: #8a7020;
   --color-low: #2a6bb8;
   --color-pass: #1e8050;
+
+  /* ──────────────────────────────────────────────────────────
+     2026-12 改版：產品畫面當主角，版面只留白、淺灰藍兩種底；
+     品牌橘只用在連結、按鈕與標記。聊天室色取自 LINE 實際畫面。
+     ────────────────────────────────────────────────────────── */
+  --color-paper: oklch(1 0 0);
+  --color-mist: oklch(0.957 0.009 235);
+  --color-text: oklch(0.25 0.018 255);
+  --color-text-soft: oklch(0.44 0.018 255);
+  --color-rule: oklch(0.86 0.012 245);
+  --color-signal-amber: oklch(0.72 0.15 75);  /* 紅黃綠分級的黃，只當色塊 */
+  --color-chat: oklch(0.80 0.055 252);
+  --color-chat-mine: oklch(0.88 0.17 133);
+  --color-chat-action: oklch(0.42 0.10 255);
+
+  /* 標題級距（最小仍 18px；正文沿用 --text-xs / --text-sm） */
+  --text-title: clamp(1.875rem, 1.45rem + 1.8vw, 3rem);
+  --text-title--line-height: 1.28;
+  --text-display: clamp(2.5rem, 1.55rem + 3.9vw, 5rem);
+  --text-display--line-height: 1.16;
 }

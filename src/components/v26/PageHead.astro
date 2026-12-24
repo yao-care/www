@@ -1,0 +1,76 @@
+---
+import { phrase } from '../../lib/phrase';
+// 內頁開頭：麵包屑、標題、一句話；右側放產品實際畫面，沒有畫面的頁改放重點數字，不留空白。
+interface Props {
+  crumbs?: readonly { href: string; label: string }[];
+  /** 目前頁名稱；省略時麵包屑停在上一層 */
+  here?: string;
+  title: string;
+  lead?: string;
+  facts?: readonly { value: string; unit?: string; label: string }[];
+  /** 長標題（文章、指南）用小一級的字 */
+  small?: boolean;
+}
+const { crumbs = [], here, title, lead, facts, small = false } = Astro.props;
+const fig = Astro.slots.has('figure');
+const side = !fig && !!facts?.length;
+---
+<header class:list={['ph wrap', fig && 'has-fig', side && 'has-side', small && 'small', !fig && !side && !small && 'plain']}>
+  <div class="t">
+    <nav aria-label="麵包屑" class="crumb">
+      <a href="/">首頁</a>
+      {crumbs.map((c) => <><span>›</span><a href={c.href}>{c.label}</a></>)}
+      {here && <><span>›</span><span>{here}</span></>}
+    </nav>
+    <slot name="above" />
+    <h1 class="kp" set:html={phrase(title)} />
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+  {fig && <div class="f"><slot name="figure" /></div>}
+  {facts && facts.length > 0 && (
+    <dl class="facts">
+      {facts.map((x) => <div><dt>{x.value}{x.unit && <small>{x.unit}</small>}</dt><dd>{x.label}</dd></div>)}
+    </dl>
+  )}
+</header>
+
+<style>
+  .ph { padding-block: 5.25rem 3rem; display: grid; gap: 2rem; }
+  .crumb { display: flex; flex-wrap: wrap; gap: 0 0.5rem; color: var(--color-text-soft); line-height: 1.6; }
+  .crumb a:hover { color: var(--color-brand); }
+  h1 { margin-top: 1.25rem; font-size: var(--text-display); line-height: var(--text-display--line-height); font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .small h1 { font-size: var(--text-title); line-height: var(--text-title--line-height); }
+  .lead { margin-top: 1rem; font-size: var(--text-sm); font-weight: 600; line-height: 1.6; text-wrap: pretty; }
+  .t :global(.links) { margin-top: 1.25rem; }
+  .t :global(.note) { margin-top: 1rem; }
+  .f :global(img) { display: block; width: 100%; height: auto; border: 1px solid var(--color-rule); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; align-self: start; }
+  .facts div { border-top: 1px solid var(--color-rule); padding-block: 0.8rem; line-height: 1.5; }
+  dt { font-weight: 800; font-size: var(--text-base); line-height: 1.35; overflow-wrap: anywhere; }
+  dt small { display: inline-block; margin-left: 0.3em; font-size: var(--text-xs); font-weight: 600; }
+  dd { color: var(--color-text-soft); }
+  @media (min-width: 48rem) {
+    .ph { padding-top: 7rem; }
+    .has-fig, .has-side { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 2rem 3rem; align-items: start; }
+    .has-fig .facts { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); column-gap: 2rem; }
+    .has-side .facts { padding-top: 2.85rem; grid-template-columns: 1fr; }
+  }
+  @media (min-width: 64rem) {
+    .ph { padding-block: 8.5rem 5rem; }
+    h1 { font-size: clamp(3.25rem, 4.6vw, 4.5rem); }
+    .has-fig, .has-side { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); gap: 3.5rem 5rem; }
+    .has-fig .facts { padding-top: 0; }
+    .has-side .facts { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+    .has-side .facts div { padding-block: 1.25rem 1.75rem; }
+    dt { font-size: var(--text-xl); }
+    .lead { max-width: 40rem; }
+    /* 沒有畫面也沒有數字的列表頁：標題在左、說明在右 */
+    .plain .t { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5rem; align-items: start; }
+    .plain .t > :global(*) { grid-column: 2; justify-self: start; }
+    .plain .t > .crumb { grid-column: 1 / -1; }
+    .plain .t > h1 { grid-column: 1; grid-row: 2 / span 6; }
+    .plain .t > .lead { margin-top: 1.5rem; }
+    .small .lead { max-width: 48rem; }
+  }
+</style>

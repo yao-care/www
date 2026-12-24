@@ -13,9 +13,9 @@
 | Build 流程 | `npm run build`（含全部守門）產生本地 `dist/` 供檢查；上線一律靠 push main。`npm run deploy` 現在＝build＋一行提示（`scripts/publish.sh` 不再 rsync），保留給 seo-ops 與舊指令相容 |
 | Build gate（2026-07-17 起） | `npm run build`/`deploy` 內建 `scripts/check-internal-links.mjs`：掃 `dist/` 全部 HTML 的 href/src/meta-refresh，**站內目錄式連結缺結尾斜線或含雙斜線即 build fail**（歷史上斜線混用曾讓 GSC 把同頁拆成雙網址）。被擋時修 href 來源（config/元件/頁面），勿改 dist。NAV 已拆至 `src/nav.config.ts`（開放給 seo-ops 反思白名單） |
 | Build gate（2026-07-28 起） | `npm run build` 第三段跑 `scripts/check-nav.mjs`（單獨跑：`npm run check:nav`）：**主導覽 `src/nav.config.ts` 的 NAV 不得指向已凍結/已收斂路由**（目前禁 `/news/`）。存在理由：`nav.config.ts` 在 seo-ops reflect 白名單內，反思每天有權改主導覽，純靠 playbook 文字約束不可靠；反思/大腦 gate 都含 `npm run build`，違反即 gate fail 並自行 `git checkout -- src` 撤回（`bin/seo-reflect.sh:157-161`）。`scripts/` 與 `package.json` 都在反思 scope 外，故 gate 本身動不到。要退役規則：改 `FORBIDDEN_HREFS` 並同步 `$SEO_OPS_DIR/playbooks/yao.care.md` |
-| Build gate（2026-07-20 起） | `npm run build` 最前段先跑 `scripts/check-design.mjs`（**設計規範守門 v2**，見下「§ 修改外觀」五條）；違規即 build fail。`npm run deploy` 亦改為經由 `npm run build`（同日修，守門不可繞過）。存量 64 處硬編色以 `LEGACY_COLOR_BUDGET` per-檔凍結（禁再擴充），清理後同步下修預算 |
+| Build gate（2026-07-20 起） | `npm run build` 最前段先跑 `scripts/check-design.mjs`（**設計規範守門 v2**，見下「§ 修改外觀」五條）；違規即 build fail。`npm run deploy` 亦改為經由 `npm run build`（同日修，守門不可繞過）。存量硬編色已於 2026-12 改版清完，全站 0 容忍，不要再加預算 |
 | Build gate（2026-09-05 起） | `npm run build` 第三段跑 `scripts/check-ai-voice.mjs`（單獨跑：`npm run check:ai-voice`，盤點全部命中：`npm run check:ai-voice:all`）：**去 AI 味守門（文案層）**，掃 `.astro` / `*.config.ts` 裡人看得到的中文文案。抓的是**結構性 AI 腔**（破折號當萬用接續、`×` 連接概念、`→` 串流程、「從 A 到 B」涵蓋句型、「閉環／一條龍／生態系」收尾、「以 X 為核心」、「可 A、可 B、可 C」三連、「被 A、被 B」排比），與 `style-guide.mjs` 的**逐字口頭禪**黑名單互補。詳見下「§ 去 AI 味守門（文案層）」 |
-| 技術棧 | Astro 5 + Tailwind v4 + D3 v7 + TypeScript |
+| 技術棧 | Astro + Tailwind v4 + TypeScript（頁面不再用 D3；`d3` 只剩 `scripts/` 產地圖資料用） |
 | 主機維運手冊 | `$HOST_RUNBOOK` |
 
 ## § 文件分工（先讀這段，再決定看哪一份）
@@ -127,7 +127,7 @@ Prompt 模板在 `scripts/news-prompts.mjs`，CLI 旗標：`--target <slug>` / `
 ### 頁面 / 元件
 - `src/pages/news/index.astro` — 總覽頁（依 target/category 過濾）
 - `src/pages/news/[target]/[slug].astro` — 全文頁（含 NewsArticle JSON-LD，`isBasedOn` 標明是衍生評論而非原始報導）
-- `src/components/news/` — `HighlightNews` / `NewsCard` / `NewsArticle` / `ProductNews`（產品頁也會嵌相關新聞區塊）
+- `src/components/news/` — `NewsCard` / `NewsArticle` / `ProductNews`（產品頁也會嵌相關新聞區塊）
 
 ### 手動觸發 / 除錯
 ```bash
@@ -279,12 +279,12 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 │   ├── layouts/
 │   │   ├── BaseLayout.astro   ← <html> + meta + JSON-LD（Organization）+ favicon
 │   │   │                         可接 ogImage / ogType / jsonLd props
-│   │   └── ProductLayout.astro ← 產品詳情頁專用：含 Nav / breadcrumb / ContactMap / FooterLinks
+│   │   └── ProductLayout.astro ← 產品詳情頁專用：含 Nav / v26/ProductTail（FAQ、延伸閱讀、議題、開發單位、聯絡）/ FooterLinks
 │   ├── pages/
-│   │   ├── index.astro        ← 公司 Hero + 四分類預覽 + ContactCTA + ContactMap
+│   │   ├── index.astro        ← 首頁：藥提醒、三套自評、ODS、華佗主打，四分類收在下方
 │   │   ├── medical/
-│   │   │   ├── index.astro    ← 智慧醫療 hub（產品卡 + capability cloud + ContactMap）
-│   │   │   ├── yaocare.astro  ← 藥提醒（保留舊版 D3 force graph、六大服務、carousel）
+│   │   │   ├── index.astro    ← 智慧醫療 hub（產品列 + 能力清單 + 收案流程）
+│   │   │   ├── yaocare.astro  ← 藥提醒（LINE 對話用 HTML 重排，不放含個資的截圖）
 │   │   │   ├── huatuo.astro   ← AI 華佗（中醫問診 AI）
 │   │   │   ├── txgnn.astro    ← TxGNN 老藥新用
 │   │   │   ├── func.astro     ← Smart Func 成人功能健康評估（assessment 子分組）
@@ -300,7 +300,7 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 │   │   ├── care/             ← 高齡友善（耀・陪伴 wordmark）
 │   │   │   ├── index.astro    ← 高齡友善 hub（sign 卡 + Geri 交叉卡 + GcmClosedLoop）
 │   │   │   └── sign.astro     ← 長者友善無接觸報到
-│   │   ├── marketing.astro    ← 數位行銷整頁（5 環閉環 + D3 圖表）
+│   │   ├── marketing.astro    ← 數位行銷整頁（圖表在建置時畫成橫條）
 │   │   ├── news/
 │   │   │   ├── index.astro            ← 議題追蹤總覽（依 target / category 過濾）
 │   │   │   └── [target]/[slug].astro  ← 全文頁（NewsArticle JSON-LD）
@@ -321,9 +321,7 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 │   └── components/
 │       ├── Nav.astro          ← 固定頂部導覽 + 漢堡選單
 │       ├── Analytics.astro     ← GA4 gtag bootstrap + 內容/來源分類（BaseLayout & ProductLayout 引入）
-│       ├── ContactCTA.astro   ← #cta 首頁公司層級 LINE 加好友 + mailto（與團隊聊聊）
-│       ├── CareTag.astro      ← 四條業務線的 yao・care 同音 wordmark pill（藥/鑰/耀/邀・X (care)）
-│       ├── ContactMap.astro   ← #contact（地址 + Google Maps；幾乎所有頁底都會放）
+│       ├── v26/               ← 2026-12 改版共用元件：PageHead（頁首）、H（大標，斷在詞界）、Faq、ProductTail、ContactBlock（#cta／#contact）、LineChat＋chats.ts
 │       ├── FooterLinks.astro  ← 全站 footer：多欄連結（醫療/AI/高齡友善/行銷/聯絡）+ 回頂部
 │       ├── products/
 │       │   ├── ProductCard.astro      ← 各分類 hub + 首頁預覽共用的卡片（href 依 product.category 解析）
@@ -332,12 +330,9 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 │       │   ├── CapabilityCloud.astro  ← hub 頁的能力雲標籤
 │       │   └── GcmClosedLoop.astro    ← SMART on FHIR 收案閉環 panel（用於 /medical 評估區塊、/care、CDS 頁；GCM 為案例；深入了解連 /medical/fhir-server）
 │       ├── news/
-│       │   ├── HighlightNews.astro    ← 議題總覽頁上方精選
 │       │   ├── NewsCard.astro         ← 列表卡片
 │       │   ├── NewsArticle.astro      ← 全文頁主體
 │       │   └── ProductNews.astro      ← 嵌在產品詳情頁的相關議題
-│       └── (yaocare 專屬，仍只在 medical/yaocare.astro 引用)
-│           SmartHealthcare / Advantages / SixServices / Verification / Screenshots
 ├── reports/                   ← GA/GSC 訊號輸出（gitignored）：news-insights.json 餵 fetch-news
 └── dist/                      ← 本地 build 產物（gitignored），只供檢查；正式站由 GitHub Actions 建置
 ```
@@ -360,9 +355,15 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 5. **統一 css 檔** — `src/` 下的 .css 只准 `src/styles/{variables,global}.css`；元件樣式寫 .astro scoped `<style>` 或進 global.css
 
 實作備忘：
-- 主色 `#c6461c` 已注入 Tailwind theme（`var(--color-brand)`）；**token 一律定義在 `src/styles/variables.css` 的 `@theme`**，`global.css` 只留 base 樣式與共用 class（`.btn-line`、`.btn-brand`）
+- 主色 `#c6461c` 已注入 Tailwind theme（`var(--color-brand)`）；**token 一律定義在 `src/styles/variables.css` 的 `@theme`**，`global.css` 只留 base 樣式與共用 class
 - 元件內樣式直接用 Tailwind utility classes（色值用 `var(--color-*)`，禁 arbitrary 硬編色如 `bg-[#123456]`）
-- ⚠ **遷移遞延（TODO）**：存量 64 處硬編色（SmartHealthcare/intel/marketing/txgnn/news-index，多為 D3 圖表 JS 與 Tailwind arbitrary 色值，需視覺判斷）以 `scripts/check-design.mjs` 的 `LEGACY_COLOR_BUDGET` per-檔凍結——**禁再擴充**，清一處下修一處，全清完刪掉整段回到 0 容忍
+- **2026-12 改版的做法**（新增或改頁面照這套，訪客才不會覺得走到另一個網站）：
+  - 頁面一律 `<main class="v26">`，開頭用 `v26/PageHead`，段落大標用 `v26/H`（`<H t="…" />`，不要手寫 `<h2 class="h-title">`，會斷在詞中間），結尾用 `v26/ContactBlock`
+  - 段落用 `.band`／`.band-mist`（白、淺灰藍兩種底交替）＋`.wrap`；內容排法從 `.rows`（橫排）、`.ruled`（直欄）、`.line-flow`（流程）、`.split`（左標題右內容）、`.pair`、`.ticks`、`.signals`（紅黃綠）、`.tbl` 選，相鄰兩段不要用同一種
+  - 按鈕：`.act` 主要動作、`.go` 文字連結、`.bubble` 只給 LINE。圓角只用在 LINE 對話與 LINE 按鈕，不用卡片陰影、不用英文小標、不用 emoji 當圖示
+  - 品牌橘只給按鈕、連結、標記；淺灰藍底上的橘字用 `--color-brand-deep`（對比才夠）
+- **藥提醒截圖的個資**：頁面用的 LINE 對話在 `src/components/v26/chats.ts`，不得放姓名、病歷號、慢箋號、看診日期、生日；`public/assets/images/app/` 是遮蔽過的截圖，要裁圖只能從這裡裁
+- 專利對外寫公告號 `TWI749621B`（`seo.config.ts` 的 `ORG_PATENT`），公開號 `TW202202123A` 是同一申請案 TW109122681
 
 ### 內容守門（去 AI 味，build gate 掃 md/mdx，2026-07-21 全站統一）
 `npm run build` 在 `check-design.mjs` 之後、`astro build` 之前跑 `scripts/check-content.mjs`（單獨跑：`npm run check:content`；全站盤點：`npm run check:content:all`），對「相對 origin/main 變動的 `src/**/*.md(x)`」掃去 AI 味，強指紋單一命中即擋、軟訊號跨 ≥3 層才升級擋。`npm run deploy` 已改為經 `npm run build`，故 build gate 即涵蓋部署；seo-ops `sites/yao.care.json` 的 `brain.gates=["npm run build"]` 亦隨之繼承此守門。
@@ -410,10 +411,8 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
 - 把新檔放到 `public/藥提醒Line民眾服務.ppsx`
 - `git add` → LFS 自動接管（見 `.gitattributes`）
 
-### 改 D3 互動
-- `SmartHealthcare.astro` 末尾的 `<script>` 標籤是 force graph 邏輯
-- `TxGNN.astro` 末尾的 `<script>` 標籤是計數動畫邏輯
-- D3 已 `import * as d3 from 'd3'` 直接用
+### 改互動
+- `medical/txgnn.astro` 末尾兩段 `<script>`：數字動畫與即時校正、地圖提示框
 
 ### 調整主題頁（/topics/）內容
 - 九頁內容單一來源：`src/topics.config.ts`（答案、章節、FAQ、來源、產品回應）；模板在 `src/pages/topics/`

@@ -6,22 +6,20 @@ import { NAV } from '../nav.config';
 ---
 <BaseLayout title="找不到頁面（404）— yao.care" description="您要找的頁面不存在或已移動，請從以下入口繼續瀏覽 yao.care 的智慧醫療、AI 系統、高齡友善與數位行銷服務。">
   <Nav />
-  <main class="min-h-[70vh] flex items-center justify-center px-4 py-24">
-    <div class="max-w-2xl text-center">
-      <p class="text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Error 404</p>
-      <h1 class="mt-3 text-4xl md:text-5xl font-bold leading-tight">找不到這個頁面</h1>
-      <p class="mt-5 text-lg text-[color:var(--color-ink-soft)] leading-relaxed">
-        您要找的內容可能已移動或不存在。試試以下入口，或回到首頁。
-      </p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        {NAV.map((n) => (
-          <a href={n.href} class="px-4 py-2 rounded-full border border-neutral-300 text-sm font-medium hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">{n.label}</a>
-        ))}
-      </div>
-      <p class="mt-8">
-        <a href="/" class="btn-brand">回首頁</a>
-      </p>
-    </div>
+  <main class="v26 wrap nf">
+    <p class="soft">Error 404</p>
+    <h1>找不到這個頁面</h1>
+    <p>您要找的內容可能已移動或不存在。試試以下入口，或回到首頁。</p>
+    <ul>{NAV.filter((n) => n.href !== '/').map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+    <p><a class="act" href="/"><span>回首頁</span></a></p>
   </main>
   <FooterLinks />
 </BaseLayout>
+<style>
+  .nf { padding-block: 7rem 4rem; }
+  h1 { margin-block: 0.25rem 1rem; font-size: var(--text-title); line-height: 1.28; font-weight: 800; }
+  ul { margin-block: 2rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; border-bottom: 1px solid var(--color-rule); }
+  li a { display: flex; align-items: center; min-height: 3.5rem; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); font-weight: 700; }
+  li a:hover { color: var(--color-brand); }
+  @media (min-width: 64rem) { .nf { padding-block: 11rem 8rem; } ul { grid-template-columns: repeat(4, 1fr); column-gap: 3rem; } }
+</style>

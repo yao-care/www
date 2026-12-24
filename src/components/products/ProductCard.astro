@@ -1,62 +1,72 @@
 ---
+// 分類頁與名詞／指南頁共用的產品列。hub：左邊實際畫面（沒有畫面的放重點數字）、中間名稱、右邊重點；
+// preview：只有名稱與標語的一行。
 import type { Product } from '../../products.config';
 import { CATEGORY_BY_SLUG } from '../../products.config';
 
 interface Props {
   product: Product;
-  /** "hub" = full bullets, "preview" = compact homepage card */
   variant?: 'hub' | 'preview';
+  /** 開頭已經用過同一張畫面時設 false，同一頁不重複放圖 */
+  pic?: boolean;
+  /** 名稱旁的補充，例如「也屬智慧醫療」 */
+  tag?: string;
 }
-
-const { product, variant = 'hub' } = Astro.props;
+const { product, variant = 'hub', pic = true, tag } = Astro.props;
 const href = `${CATEGORY_BY_SLUG[product.category].href}${product.slug}/`;
+const H = '/assets/images/home/';
+const PICS: Partial<Record<Product['slug'], { src: string; w: number; h: number; alt: string }>> = {
+  yaocare: { src: '/assets/images/yaocare/pill-crestor.webp', w: 618, h: 405, alt: '提醒訊息附的藥品外觀照片：粉紅色圓形藥錠與公分尺' },
+  huatuo: { src: `${H}huatuo-crop.webp`, w: 776, h: 650, alt: 'AI 華佗開始問診的畫面，列出望、聞、問、切四項' },
+  txgnn: { src: '/assets/images/txgnn/step2-search.webp', w: 584, h: 493, alt: '在台灣站搜尋 busulfan 後出現的結果清單' },
+  func: { src: `${H}func-question.webp`, w: 760, h: 1167, alt: 'Smart Func 評估畫面，題目是過去一週整體睡得好嗎' },
+  geri: { src: `${H}geri-walk.webp`, w: 760, h: 935, alt: 'Smart Geri 自我檢視畫面，題目問走平路或起身時是否感到困難' },
+  pedi: { src: `${H}pedi-question.webp`, w: 760, h: 928, alt: 'Smart Pedi 評估畫面，粗動作第一題是孩子能雙腳跳嗎' },
+  ods: { src: `${H}ods-check.webp`, w: 776, h: 650, alt: 'ODS 公文 AI 的函稿，下方顯示格式檢核 24/24 通過' },
+};
+const shot = pic ? PICS[product.slug] : undefined;
 ---
-<a
-  href={href}
-  class:list={[
-    'group block rounded-2xl border border-neutral-200 bg-white shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all overflow-hidden',
-    variant === 'hub' ? 'p-7 md:p-8' : 'p-6',
-  ]}
->
-  <div class="flex items-center gap-3 mb-4">
-    <span class="inline-flex w-8 h-8 rounded-lg items-center justify-center bg-orange-50 text-[color:var(--color-brand)] font-bold tabular-nums">
-      {product.ogStat}
-    </span>
-    <span class="text-xs font-medium tracking-widest uppercase text-[color:var(--color-ink-soft)]">
-      {product.cardKicker}
-    </span>
-    {product.externalUrl && (
-      <span class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[color:var(--color-brand)]">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        Live
-      </span>
-    )}
-  </div>
+{variant === 'preview' ? (
+  <a class="pv" href={href}><h3>{product.title}</h3><span>{product.tagline}</span></a>
+) : (
+  <a class="hub" href={href}>
+    <div class="m">
+      {shot ? <img src={shot.src} width={shot.w} height={shot.h} alt={shot.alt} loading="lazy" /> : <p class="n"><b>{product.ogStat}</b>{product.ogStatLabel}</p>}
+    </div>
+    <div class="t">
+      <p class="k">{product.cardKicker}{tag && <em>{tag}</em>}</p>
+      <h3>{product.title}</h3>
+      <p class="soft">{product.tagline}</p>
+      <span class="go">了解詳情</span>
+    </div>
+    <ul>{product.cardBullets.map((b) => <li>{b}</li>)}</ul>
+  </a>
+)}
+<style>
+  .pv { display: block; padding-block: 1.1rem; border-top: 1px solid var(--color-rule); }
+  .pv h3 { font-weight: 700; line-height: 1.5; }
+  .pv span { color: var(--color-text-soft); }
+  a:hover h3 { color: var(--color-brand); }
+  :global(.band-mist) a:hover h3 { color: var(--color-brand-deep); }
 
-  <h3 class:list={[
-    'font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors',
-    variant === 'hub' ? 'text-xl md:text-2xl' : 'text-lg md:text-xl',
-  ]}>
-    {product.title}
-  </h3>
-
-  <p class="mt-2 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">
-    {product.tagline}
-  </p>
-
-  {variant === 'hub' && (
-    <ul class="mt-5 space-y-2">
-      {product.cardBullets.map((b) => (
-        <li class="flex items-start gap-2 text-sm text-[color:var(--color-ink)]">
-          <svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>{b}</span>
-        </li>
-      ))}
-    </ul>
-  )}
-
-  <div class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)]">
-    了解詳情
-    <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-  </div>
-</a>
+  .hub { display: grid; gap: 1.25rem; padding-block: 2rem; border-top: 2px solid var(--color-text); }
+  .m img { display: block; width: 100%; height: 13rem; object-fit: cover; object-position: center top; border: 1px solid var(--color-rule); background: var(--color-paper); }
+  .n { line-height: 1.4; color: var(--color-text-soft); }
+  .n b { display: block; font-size: var(--text-title); line-height: 1.2; color: var(--color-text); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .k { color: var(--color-text-soft); line-height: 1.5; }
+  .k em { font-style: normal; font-weight: 700; color: var(--color-brand-deep); margin-left: 0.75em; }
+  .t h3 { margin-top: 0.2rem; font-size: var(--text-base); font-weight: 700; line-height: 1.4; }
+  .t .soft { margin-top: 0.4rem; }
+  .hub li { padding-block: 0.6rem; border-top: 1px solid var(--color-rule); line-height: 1.6; }
+  @media (min-width: 48rem) {
+    .hub { grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25rem 2rem; }
+    .hub ul { grid-column: 2; }
+  }
+  @media (min-width: 64rem) {
+    .hub { grid-template-columns: 15rem minmax(0, 5fr) minmax(0, 5fr); gap: 3.5rem; padding-block: 2.75rem; }
+    .hub ul { grid-column: auto; font-size: var(--text-xs); }
+    .hub li:first-child { border-top: 0; padding-top: 0; }
+    .m img { height: 14rem; }
+    .t .soft { font-size: var(--text-xs); }
+  }
+</style>

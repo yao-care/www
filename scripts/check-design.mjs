@@ -16,17 +16,8 @@ const TOKEN_FILE = join("src", "styles", "variables.css");
 const STYLE_WHITELIST = new Set(["variables.css", "global.css"]);
 const exts = new Set([".css", ".astro", ".svelte"]);
 
-// TODO(遷移遞延 2026-07-20)：規則 2 存量凍結預算——接手守門時本站已有 64 處
-// token 外硬編色（多為 D3 圖表 JS 字串與 Tailwind arbitrary 色值 bg-[#...]，
-// 需視覺判斷不宜機械代換）。凍結為 per-檔上限：低於上限（有人清理）即自動收緊
-// 需同步下修；**超過上限即 fail，禁再擴充**；不在表上的檔一律 0 容忍。
-// 清完某檔請把該行刪掉；全部清完請整段刪掉，回到全站 0 容忍。
-const LEGACY_COLOR_BUDGET = new Map([
-  ["src/components/SmartHealthcare.astro", 4],
-  ["src/pages/ai/intel.astro", 13],
-  ["src/pages/marketing.astro", 14],
-  ["src/pages/news/index.astro", 4],
-]);
+// 規則 2 的存量凍結預算已於 2026-12-24 改版時全數清完，全站 0 容忍；不要再加預算。
+const LEGACY_COLOR_BUDGET = new Map();
 
 const violations = [];
 const colorHits = new Map(); // file -> [violation strings]

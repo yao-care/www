@@ -1,9 +1,13 @@
 ---
+import { phrase } from '../../lib/phrase';
+import H from '../../components/v26/H.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import FooterLinks from '../../components/FooterLinks.astro';
-import ContactMap from '../../components/ContactMap.astro';
+import ContactBlock from '../../components/v26/ContactBlock.astro';
+import Faq from '../../components/v26/Faq.astro';
+import PageHead from '../../components/v26/PageHead.astro';
 import { TOPICS, TOPIC_BY_SLUG } from '../../topics.config';
 import { NEWS_TARGET_BY_SLUG } from '../../news.config';
 import { GUIDES } from '../../guides.config';
@@ -83,96 +87,69 @@ const jsonLd = {
   feeds={[{ title: '主題動態 — yao.care', href: '/topics/rss.xml' }]}
 >
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-3xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <a href="/topics/" class="hover:text-[color:var(--color-brand)]">主題</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">{topic.title}</span>
-    </div>
+  <main class="v26">
+    <PageHead crumbs={[{ href: '/topics/', label: '主題' }]} here={topic.title} title={topic.title} lead={topic.answerFirst} small>
+      <p slot="above" class="lens">{topic.lens}</p>
+    </PageHead>
 
-    <article class="max-w-3xl mx-auto px-4 lg:px-6 py-8 md:py-12">
-      <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">{topic.lens}</p>
-      <h1 class="mt-2 text-3xl md:text-4xl font-bold leading-tight">{topic.title}</h1>
-
-      <!-- answer first -->
-      <p class="mt-5 text-lg md:text-xl text-[color:var(--color-ink)] leading-relaxed font-medium border-l-4 border-[color:var(--color-brand)] pl-4">
-        {topic.answerFirst}
-      </p>
-
-      <!-- sections -->
-      <div class="mt-10 space-y-10 topic-body">
+    <div class="wrap art">
+      <article class="main">
         {topic.sections.map((s) => (
           <section>
-            <h2 class="text-xl md:text-2xl font-bold text-[color:var(--color-ink)]">{s.heading}</h2>
-            <div class="mt-3 space-y-3 text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-              {s.paragraphs.map((p) => <p set:html={p} />)}
-            </div>
-            {s.bullets && (
-              <ul class="mt-4 space-y-2.5">
-                {s.bullets.map((b) => (
-                  <li class="flex items-start gap-2.5 text-[color:var(--color-ink)]">
-                    <svg class="w-5 h-5 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span set:html={b} />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <h2 class="kp" set:html={phrase(s.heading)} />
+            <div class="body">{s.paragraphs.map((p) => <p set:html={p} />)}</div>
+            {s.bullets && <ul class="ticks bl body">{s.bullets.map((b) => <li set:html={b} />)}</ul>}
           </section>
         ))}
-      </div>
-    </article>
+      </article>
+
+      <aside>
+        {/* 深入閱讀：掛靠的指南與名詞（Phase 3） */}
+        {(relGuides.length > 0 || relTerms.length > 0) && (
+          <div>
+            <p class="h-sub">深入閱讀</p>
+            <ul class="list">
+              {relGuides.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.question}</a></li>)}
+              {relTerms.map((t) => <li><a href={`/glossary/${t.slug}/`}>{t.term}</a></li>)}
+            </ul>
+          </div>
+        )}
+        {products.length > 0 && (
+          <div>
+            <p class="h-sub">相關服務</p>
+            <ul class="list">{products.map((p) => <li><a href={p.pageUrl}>{p.title}</a></li>)}</ul>
+          </div>
+        )}
+        <p><a class="go" href="/topics/">看更多主題</a></p>
+      </aside>
+    </div>
 
     <!-- 近期動態（產線每日更新；連結為原始報導） -->
     {feed.length > 0 && (
-      <section class="max-w-3xl mx-auto px-4 lg:px-6 pb-10">
-        <div class="pt-8 border-t border-neutral-200">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-xl md:text-2xl font-bold">近期動態</h2>
-            <p class="text-xs text-[color:var(--color-ink-muted)]">
-              共 {feed.length} 則．持續更新．連結為原始報導
-            </p>
+      <section class="band band-mist">
+        <div class="wrap split">
+          <div>
+            <H t="近期動態" />
+            <p class="soft d">共 {feed.length} 則．持續更新．連結為原始報導</p>
+            {/* 訂閱入口：九個主題共用同一支 feed（/topics/rss.xml），每則的連結會回到本頁該則錨點 */}
+            <a class="go" href="/topics/rss.xml">用 RSS 訂閱主題動態</a>
           </div>
-          {/* 訂閱入口：九個主題共用同一支 feed（/topics/rss.xml），每則的連結會回到本頁該則錨點 */}
-          <a
-            href="/topics/rss.xml"
-            class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor"/></svg>
-            用 RSS 訂閱主題動態
-          </a>
+          <div>
           {/* 摺疊用自有屬性 data-collapsed，不用 hidden 屬性：Tailwind v4 preflight 對 [hidden] 下的
               display:none 帶強制旗標，noscript 覆寫贏不了它，而設計規範禁用該旗標（check-design 規則 3）。 */}
           <style is:inline>[data-feed-item][data-collapsed] { display: none; }</style>
-          <ul id="topic-feed" class="mt-5 space-y-5">
+          <ul id="topic-feed" class="feed">
             {feed.map((e, i) => (
-              <li id={feedAnchorId(e.id)} class="leading-relaxed scroll-mt-24" data-feed-item data-collapsed={i >= FEED_INITIAL ? '' : undefined}>
-                <p class="text-sm">
-                  <span class="text-[color:var(--color-ink-muted)] tabular-nums">{fmtDate(e.data.publishedAt)}</span>
-                  <a href={e.data.url} target="_blank" rel="noopener" class="ml-2 font-medium text-[color:var(--color-ink)] hover:text-[color:var(--color-brand)] transition-colors">{e.data.title}</a>
-                  <span class="text-[color:var(--color-ink-muted)]">（{e.data.source}）</span>
-                </p>
-                <p class="mt-1 text-sm text-[color:var(--color-ink-soft)]">{e.data.takeaway}</p>
+              <li id={feedAnchorId(e.id)} data-feed-item data-collapsed={i >= FEED_INITIAL ? '' : undefined}>
+                <p class="meta">{fmtDate(e.data.publishedAt)}（{e.data.source}）</p>
+                <a href={e.data.url} target="_blank" rel="noopener">{e.data.title}</a>
+                <p class="soft">{e.data.takeaway}</p>
               </li>
             ))}
           </ul>
           {feed.length > FEED_INITIAL && (
-            <div
-              class="mt-6"
-              id="topic-feed-more"
-              data-feed-target="topic-feed"
-              data-feed-step={String(FEED_STEP)}
-              hidden
-            >
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-[color:var(--color-ink)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors"
-              >
-                看更多（還有 <span data-feed-remaining>{feed.length - FEED_INITIAL}</span> 則）
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
+            <div id="topic-feed-more" data-feed-target="topic-feed" data-feed-step={String(FEED_STEP)} hidden>
+              <button type="button" class="more">看更多（還有 <span data-feed-remaining>{feed.length - FEED_INITIAL}</span> 則）</button>
             </div>
           )}
           {/* 無 JS 時（含不執行 JS 的爬蟲）把摺疊的條目全部攤開，避免「看更多」按不動就少一半內容。
@@ -219,113 +196,45 @@ const jsonLd = {
               window.addEventListener('hashchange', openHash);
             })();
           </script>
+          </div>
         </div>
       </section>
     )}
 
     <!-- product response -->
-    <section class="py-12 md:py-16 bg-neutral-50">
-      <div class="max-w-3xl mx-auto px-4 lg:px-6">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">yao.care 怎麼回應</p>
-        <div class="mt-5 space-y-5">
-          {topic.ctas.map((c) => {
-            const t = NEWS_TARGET_BY_SLUG[c.product];
-            return (
-              <div class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-                <a href={t.pageUrl} class="text-lg font-bold text-[color:var(--color-ink)] hover:text-[color:var(--color-brand)] transition-colors">{t.title}</a>
-                <p class="mt-2 text-sm text-[color:var(--color-ink-soft)] leading-relaxed topic-body" set:html={c.text} />
-              </div>
-            );
-          })}
-        </div>
+    <section class="band wrap split">
+      <H as="p" t="yao.care 怎麼回應" />
+      <div class="rows body">
+        {topic.ctas.map((c) => {
+          const t = NEWS_TARGET_BY_SLUG[c.product];
+          return <div><p class="k"><a href={t.pageUrl}>{t.title}</a></p><p set:html={c.text} /></div>;
+        })}
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="py-14 md:py-20">
-      <div class="max-w-3xl mx-auto px-4 lg:px-6">
-        <div class="mb-8">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">FAQ</p>
-          <h2 class="mt-2 text-2xl md:text-3xl font-bold">常見問題</h2>
-        </div>
-        <div class="space-y-3">
-          {/*
-            open：預設展開（全站 5 個檔案同批改，2026-09-27）。FAQ rich result 已於
-            2026-05-07 完全退場，問答要被 featured snippet／PAA／AI Overviews 取用，
-            官方唯一的要求是「內容對人類立即可見，不可藏在展開區或分頁介面」
-            （https://developers.google.com/search/docs/appearance/snippet ）。
-            group-open:rotate-180 的箭頭仍在，使用者可自行收合。
-          */}
-          {topic.faqs.map((f) => (
-            <details class="group rounded-xl bg-white border border-neutral-200 shadow-sm overflow-hidden" open>
-              <summary class="cursor-pointer p-5 md:p-6 flex items-start gap-4 list-none">
-                <span class="flex-1 font-bold text-[color:var(--color-ink)]">{f.q}</span>
-                <svg class="shrink-0 w-5 h-5 mt-0.5 text-[color:var(--color-ink-soft)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="px-5 md:px-6 pb-5 md:pb-6 pt-0 text-[color:var(--color-ink-soft)] leading-relaxed border-t border-neutral-100">
-                <p class="pt-4">{f.a}</p>
-              </div>
-            </details>
-          ))}
-        </div>
+    <Faq faqs={topic.faqs} />
 
-        <!-- sources -->
-        <div class="mt-10 pt-6 border-t border-neutral-200 text-sm text-[color:var(--color-ink-soft)]">
-          <p class="font-medium text-[color:var(--color-ink)] mb-2">引用來源</p>
-          <ul class="space-y-1.5">
-            {topic.sources.map((s) => (
-              <li class="leading-relaxed">
-                <a href={s.url} target="_blank" rel="noopener" class="text-[color:var(--color-brand)] hover:underline underline-offset-2 break-all">{s.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <!-- 深入閱讀：掛靠的指南與名詞（Phase 3） -->
-        {(relGuides.length > 0 || relTerms.length > 0) && (
-          <div class="mt-10 pt-6 border-t border-neutral-200">
-            <p class="text-sm font-medium text-[color:var(--color-ink)] mb-3">深入閱讀</p>
-            <div class="flex flex-wrap gap-2">
-              {relGuides.map((g) => (
-                <a href={`/guides/${g.slug}/`} class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">{g.question}</a>
-              ))}
-              {relTerms.map((t) => (
-                <a href={`/glossary/${t.slug}/`} class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">{t.term}</a>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <!-- related products chips -->
-        {products.length > 0 && (
-          <div class="mt-10 pt-6 border-t border-neutral-200">
-            <p class="text-sm font-medium text-[color:var(--color-ink)] mb-3">相關服務</p>
-            <div class="flex flex-wrap gap-2">
-              {products.map((p) => (
-                <a href={p.pageUrl} class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">
-                  {p.title}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+    <section class="wrap srcs split">
+      <H as="p" t="引用來源" />
+      <ul class="body">{topic.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
     </section>
 
-    <!-- back -->
-    <div class="max-w-3xl mx-auto px-4 lg:px-6 pb-12">
-      <a href="/topics/" class="inline-flex items-center gap-2 text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        看更多主題
-      </a>
-    </div>
-
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
-
-<style is:global>
-  .topic-body a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--color-brand) 40%, transparent); word-break: break-all; }
-  .topic-body a:hover { text-decoration-color: var(--color-brand); }
+<style>
+  .lens { margin-top: 1.25rem; margin-bottom: -0.75rem; color: var(--color-brand); font-weight: 700; }
+  .bl { margin-top: 1rem; }
+  .bl > li { margin: 0; }
+  .d { margin-block: 0.75rem 0.25rem; }
+  .feed li { padding-block: 1.1rem; border-top: 1px solid var(--color-rule); line-height: 1.6; scroll-margin-top: 6rem; }
+  .feed a { font-weight: 700; overflow-wrap: anywhere; }
+  .feed a:hover { color: var(--color-brand-deep); }
+  .feed .meta { color: var(--color-text-soft); font-variant-numeric: tabular-nums; }
+  .more { margin-top: 0.5rem; min-height: 3.25rem; padding-inline: 1.25rem; font-weight: 700; background: var(--color-text); color: var(--color-paper); cursor: pointer; }
+  .srcs { padding-bottom: 4rem; }
+  .srcs li { margin: 0; padding-block: 0.5rem; line-height: 1.55; }
+  .srcs a { overflow-wrap: anywhere; }
+  .main :global(a), .rows :global(a) { overflow-wrap: anywhere; }
 </style>

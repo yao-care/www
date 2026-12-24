@@ -1,4 +1,5 @@
 ---
+import H from '../../components/v26/H.astro';
 import { LINE_TEAM, type Product } from '../../products.config';
 
 interface Props {
@@ -31,44 +32,20 @@ const showForm = !INQUIRY_SKIP.has(product.slug)
   && (product.category !== 'medical' || Date.now() >= Date.parse('2027-01-01T00:00:00+08:00'));
 const isLineCta = /lin\.ee|line\.me/.test(primary.href);
 ---
-<section class="py-16 md:py-20 bg-gradient-to-b from-white to-orange-50/40">
-  <div class="max-w-3xl mx-auto px-4 lg:px-6 text-center">
-    <h2 class="text-2xl md:text-3xl font-bold text-[color:var(--color-ink)]">
-      {finalHeadline}
-    </h2>
-    <p class="mt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
-      {finalDescription}
+<section class="wrap join">
+  <H t={finalHeadline} />
+  <div>
+    <p>{finalDescription}</p>
+    <p class="links">
+      <a class={isLineCta ? 'bubble' : 'act'} href={primary.href} data-cta={primaryContent} target="_blank" rel="noopener"><span>{primary.label}</span></a>
+      {showInquiry && <a class="bubble" href={INQUIRY.href} data-cta={INQUIRY.content} target="_blank" rel="noopener">{INQUIRY.label}</a>}
+      {showForm && <a class="go" href={`/inquiry/?product=${product.slug}`} data-cta="product_inquiry_form">不用 LINE？改填詢問表單</a>}
     </p>
-    <a
-      href={primary.href}
-      data-cta={primaryContent}
-      target="_blank"
-      rel="noopener"
-      class:list={['mt-8', isLineCta ? 'btn-line' : 'btn-brand']}
-    >
-      {isLineCta ? (
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.92 2 10.74c0 4.32 3.55 7.94 8.35 8.62l1.06.15.13-.97-.07-.71c.08-.47-.31-.91-.78-.97l-.16-.02C5.83 16.27 3 13.81 3 10.74 3 6.48 7.03 3 12 3s9 3.48 9 7.74c0 4.26-4.03 7.74-9 7.74h-.5l-3.83 2.41a.5.5 0 0 1-.74-.55l.84-3.07A9.06 9.06 0 0 0 22 10.74C22 5.92 17.52 2 12 2z"/></svg>
-      ) : (
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      )}
-      {primary.label}
-    </a>
-    {showInquiry && (
-      <a
-        href={INQUIRY.href}
-        data-cta={INQUIRY.content}
-        target="_blank"
-        rel="noopener"
-        class="mt-8 ml-3 btn-line"
-      >
-        {INQUIRY.label}
-      </a>
-    )}
-    {showForm && (
-      <p class="mt-5 text-base text-[color:var(--color-ink-soft)]">
-        不用 LINE？
-        <a href={`/inquiry/?product=${product.slug}`} data-cta="product_inquiry_form" class="text-[color:var(--color-brand)] font-medium hover:underline underline-offset-2">改填詢問表單</a>
-      </p>
-    )}
   </div>
 </section>
+<style>
+  .join { padding-block: 3.5rem 1rem; display: grid; gap: 1rem; }
+  .join .links { margin-top: 1.25rem; }
+  @media (min-width: 48rem) { .join { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  @media (min-width: 64rem) { .join { padding-block: 6.5rem 2rem; gap: 5rem; } }
+</style>

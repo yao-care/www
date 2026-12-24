@@ -1,8 +1,8 @@
 ---
+import H from '../../components/v26/H.astro';
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import ProductHero from '../../components/products/ProductHero.astro';
 import ProductCta from '../../components/products/ProductCta.astro';
-import RelatedTopics from '../../components/products/RelatedTopics.astro';
 import { PRODUCT_BY_SLUG } from '../../products.config';
 import { TXGNN_SITES, txgnnSiteUrl, txgnnSiteBrand } from '../../seo.config';
 import countries from '../../data/txgnn-countries.json';
@@ -211,80 +211,64 @@ const tipAttrs = (code: string) => {
   };
 };
 ---
-<ProductLayout slug="txgnn" dateModified={PAGE_MODIFIED} faqOpen={false} wide furtherLimit={4} furtherCompact>
+<ProductLayout slug="txgnn" dateModified={PAGE_MODIFIED} faqOpen={false} furtherLimit={4} furtherCompact>
   <ProductHero product={product}>
     <Fragment slot="hero-extras">
-      <div class="mt-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 items-center">
-        <div>
-          <p class="text-lg md:text-xl font-medium text-[color:var(--color-ink)] leading-relaxed">
-            已經上市的藥，可能還能治別的病。TxGNN 用 AI 找出這些可能，並附上研究證據。
-          </p>
-          <div class="mt-6 flex flex-wrap gap-3">
-            <a href="https://twtxgnn.yao.care/" target="_blank" rel="noopener" class="btn-brand">
-              查台灣的藥
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
-            <a href="#countries" class="btn-outline-brand">選其他國家</a>
-          </div>
-          <dl class="mt-8 grid grid-cols-3 gap-3">
-            <div class="stat"><dt class="sr-only">國家與地區</dt><dd><span class="stat-num" data-count={countries.length}>{countries.length}</span><span class="stat-unit">國家與地區</span></dd></div>
-            <div class="stat"><dt class="sr-only">語言</dt><dd><span class="stat-num" data-count={langCount}>{langCount}</span><span class="stat-unit">種語言</span></dd></div>
-            <div class="stat"><dt class="sr-only">藥物報告</dt><dd><span class="stat-num" data-count={totalDrugPages} data-live-total="drugs">{nf(totalDrugPages)}</span><span class="stat-unit">份藥物報告</span></dd></div>
-          </dl>
-          <p class="mt-3 text-xs text-[color:var(--color-ink-muted)]" data-live-note="drugs" aria-live="polite">資料日期 {drugPagesDate}：藥物報告為 {countries.length} 站公開藥物頁合計 <span class="tabular-nums">{nf(totalDrugPages)}</span> 份（各站 drugs.json，不含 noindex 與轉址頁）。</p>
+      <p class="say">已經上市的藥，可能還能治別的病。TxGNN 用 AI 找出這些可能，並附上研究證據。</p>
+      <p class="links">
+        <a href="https://twtxgnn.yao.care/" target="_blank" rel="noopener" class="act"><span>查台灣的藥</span></a>
+        <a href="#countries" class="go">選其他國家</a>
+      </p>
+      <dl class="stats">
+        <div><dt data-count={countries.length}>{countries.length}</dt><dd>國家與地區</dd></div>
+        <div><dt data-count={langCount}>{langCount}</dt><dd>種語言</dd></div>
+        <div><dt data-count={totalDrugPages} data-live-total="drugs">{nf(totalDrugPages)}</dt><dd>份藥物報告</dd></div>
+      </dl>
+      <p class="note" data-live-note="drugs" aria-live="polite">資料日期 {drugPagesDate}：藥物報告為 {countries.length} 站公開藥物頁合計 <span>{nf(totalDrugPages)}</span> 份（各站 drugs.json，不含 noindex 與轉址頁）。</p>
           {/* 即時更新用：各站 drugs.json 網址與建置時的記錄值。前端抓到最新值後，總數與國家卡用動畫跳過去；抓不到的站沿用記錄值。 */}
           <script type="application/json" id="txgnn-live-sites" set:html={JSON.stringify({ date: drugPagesDate, fhirDate, sites: countries.map((c) => ({ cc: c.iso2, base: txgnnSiteUrl(c.iso2), n: c.drug_pages ?? 0, fhir: c.fhir_resources ?? 0 })) })} />
-        </div>
-        <img src={IMG.hero.src} width={IMG.hero.w} height={IMG.hero.h} alt={IMG.hero.alt} fetchpriority="high" class="w-full h-auto rounded-2xl" />
-      </div>
     </Fragment>
+    <img slot="figure" src={IMG.hero.src} width={IMG.hero.w} height={IMG.hero.h} alt={IMG.hero.alt} fetchpriority="high" class="art-img" />
   </ProductHero>
 
   <!-- 例子 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">Examples</p>
-        <h2 class="section-title mt-2">三個模型自己找出來的例子</h2>
-        <p class="sec-lead">知識圖譜裡原本沒有這些組合，證據有強有弱，照實標。證據等級、預測適應症與分數以 {EXAMPLES_AS_OF} 美國站藥物頁為準，之後可能因重審改變。</p>
+  <section class="band">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t="三個模型自己找出來的例子" />
+        <p>知識圖譜裡原本沒有這些組合，證據有強有弱，照實標。證據等級、預測適應症與分數以 {EXAMPLES_AS_OF} 美國站藥物頁為準，之後可能因重審改變。</p>
       </header>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="exs">
         {examples.map((ex) => (
-          <article class="flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden">
+          <article>
             {ex.img ? (
-              <img src={ex.img.src} width={ex.img.w} height={ex.img.h} alt={ex.img.alt} loading="lazy" class="w-full h-auto bg-[color:var(--color-bg-base)]" />
+              <img src={ex.img.src} width={ex.img.w} height={ex.img.h} alt={ex.img.alt} loading="lazy" class="art-img" />
             ) : (
-              <div class="ex-ph" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7zM8.5 8.5l7 7" /></svg>
-              </div>
+              <p class="art-img noimg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7zM8.5 8.5l7 7" /></svg></p>
             )}
-            <div class="flex flex-col flex-1 p-6">
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="text-xl font-bold text-[color:var(--color-ink)]">{ex.drug}</h3>
-                <span class="level-badge" title={levelText[ex.level]}>{ex.level}</span>
-              </div>
-              <p class="mt-3 text-base text-[color:var(--color-ink)]">
-                原本治<strong>{ex.original}</strong><span class="mx-1.5 text-[color:var(--color-brand)]" aria-label="，">›</span>預測可治<strong class="text-[color:var(--color-brand)]">{ex.newUse}</strong>
-              </p>
-              <p class="mt-2 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{ex.summary}</p>
-              <details class="mt-4 text-sm">
-                <summary class="cursor-pointer font-medium text-[color:var(--color-brand)]">看證據</summary>
-                <p class="mt-2 text-[color:var(--color-ink)] leading-relaxed">{ex.evidence}</p>
-                <p class="mt-2 text-[color:var(--color-ink-soft)]">證據等級 {ex.level}：{levelText[ex.level]}。</p>
-                <p class="mt-2 text-[color:var(--color-ink)]">
+            <div>
+              <h3>{ex.drug} <span class="lvl" title={levelText[ex.level]}>{ex.level}</span></h3>
+              <p class="from">原本治<strong>{ex.original}</strong></p>
+              <p class="to">預測可治<strong>{ex.newUse}</strong></p>
+              <p class="soft">{ex.summary}</p>
+              <details>
+                <summary>看證據</summary>
+                <p>{ex.evidence}</p>
+                <p>證據等級 {ex.level}：{levelText[ex.level]}。</p>
+                <p>
                   {ex.systemPrediction.none ? (
                     <span>系統沒有這組預測。{ex.systemPrediction.note}</span>
                   ) : (
-                    <span>模型分數 <strong class="tabular-nums">{ex.systemPrediction.score}</strong>，<a href={ex.systemPrediction.url} target="_blank" rel="noopener" class="underline underline-offset-2 text-[color:var(--color-brand)]">看{ex.systemPrediction.site}的藥物頁</a></span>
+                    <span>模型分數 <strong>{ex.systemPrediction.score}</strong>，<a href={ex.systemPrediction.url} target="_blank" rel="noopener" class="u">看{ex.systemPrediction.site}的藥物頁</a></span>
                   )}
                 </p>
-                <ul class="mt-2 space-y-1.5 list-disc pl-5 text-[color:var(--color-ink-soft)]">
+                <ul>
                   {ex.sources.map((s) => (
-                    <li><a href={s.url} target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-[color:var(--color-brand)]">{s.label}</a></li>
+                    <li><a href={s.url} target="_blank" rel="noopener" class="u2">{s.label}</a></li>
                   ))}
                 </ul>
               </details>
-              <p class="mt-auto pt-5 text-xs font-medium text-[color:var(--color-critical)]">研究參考，不是醫療建議。預測不等於療效，仍需臨床驗證。</p>
+              <p class="warn">研究參考，不是醫療建議。預測不等於療效，仍需臨床驗證。</p>
             </div>
           </article>
         ))}
@@ -293,57 +277,42 @@ const tipAttrs = (code: string) => {
   </section>
 
   <!-- 證據等級 -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">Evidence Levels</p>
-        <h2 class="section-title mt-2">分數高，不等於有效</h2>
-        <p class="sec-lead">模型分數只代表「模型覺得像」，有沒有用要看研究。</p>
+  <section class="band band-mist">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t="分數高，不等於有效" />
+        <p>模型分數只代表「模型覺得像」，有沒有用要看研究。</p>
       </header>
-      <ol class="space-y-2.5 max-w-4xl" aria-label="證據等級，L1 最強到 L5 最弱">
-        {LEVELS.map((l, i) => (
-          <li class="flex items-center gap-3">
-            <span class="level-badge shrink-0">{l.k}</span>
-            <span class="ladder-track flex-1">
-              <span class:list={['ladder-bar', `ladder-${i + 1}`]} style={`--w:${l.bar}%`}><span class="ladder-text">{l.t}</span></span>
-            </span>
-          </li>
-        ))}
+      <ol class="ladder" aria-label="證據等級，L1 最強到 L5 最弱">
+        {LEVELS.map((l, i) => <li class={`l${i + 1}`} style={`--w:${l.bar}%`}><b>{l.k}</b><span>{l.t}</span></li>)}
       </ol>
-      <details class="mt-8 max-w-4xl rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-        <summary class="cursor-pointer font-bold text-[color:var(--color-ink)]">反例：羥氯奎與新冠肺炎</summary>
-        <p class="mt-3 text-base leading-relaxed">
+      <details class="counter">
+        <summary>反例：羥氯奎與新冠肺炎</summary>
+        <p>
           2020 年疫情初期，治瘧疾和紅斑性狼瘡的羥氯奎被大量推薦拿來治新冠。當時的支持證據多半是沒有隨機分組的小型研究，其中被廣為引用的一篇後來撤稿。
           美國 FDA 3 月發出緊急使用授權，6 月就撤銷；之後英國 RECOVERY 和 WHO SOLIDARITY 兩個大型隨機試驗都顯示它沒有降低死亡率。
         </p>
-        <ul class="mt-4 space-y-1.5 text-sm list-disc pl-5 text-[color:var(--color-ink-soft)]">
-          <li><a href="https://www.fda.gov/news-events/press-announcements/coronavirus-covid-19-update-fda-revokes-emergency-use-authorization-chloroquine-and" target="_blank" rel="noopener" class="underline underline-offset-2">FDA：撤銷緊急使用授權（2020-06-15）</a></li>
-          <li><a href="https://pubmed.ncbi.nlm.nih.gov/32205204/" target="_blank" rel="noopener" class="underline underline-offset-2">2020 年非隨機試驗，已撤稿（PMID 32205204）</a></li>
-          <li><a href="https://pubmed.ncbi.nlm.nih.gov/33031652/" target="_blank" rel="noopener" class="underline underline-offset-2">RECOVERY 試驗，NEJM 2020（PMID 33031652）</a></li>
-          <li><a href="https://pubmed.ncbi.nlm.nih.gov/33264556/" target="_blank" rel="noopener" class="underline underline-offset-2">WHO SOLIDARITY 試驗，NEJM 2021（PMID 33264556）</a></li>
+        <ul>
+          <li><a href="https://www.fda.gov/news-events/press-announcements/coronavirus-covid-19-update-fda-revokes-emergency-use-authorization-chloroquine-and" target="_blank" rel="noopener" class="u2">FDA：撤銷緊急使用授權（2020-06-15）</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/32205204/" target="_blank" rel="noopener" class="u2">2020 年非隨機試驗，已撤稿（PMID 32205204）</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/33031652/" target="_blank" rel="noopener" class="u2">RECOVERY 試驗，NEJM 2020（PMID 33031652）</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/33264556/" target="_blank" rel="noopener" class="u2">WHO SOLIDARITY 試驗，NEJM 2021（PMID 33264556）</a></li>
         </ul>
       </details>
     </div>
   </section>
 
   <!-- 怎麼用 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">How to Use</p>
-        <h2 class="section-title mt-2">三步查一個藥</h2>
+  <section class="band">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t="三步查一個藥" />
       </header>
-      <ol class="grid md:grid-cols-3 gap-5">
-        {steps.map((s, i) => (
-          <li class="flex flex-col rounded-2xl bg-white border border-neutral-200 shadow-sm overflow-hidden">
-            <div class="p-6 pb-4">
-              <span class="step-num">{i + 1}</span>
-              <h3 class="mt-3 font-bold text-lg text-[color:var(--color-ink)]">{s.t}</h3>
-              <p class="mt-1 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{s.b}</p>
-            </div>
-            <div class="mt-auto mx-4 mb-4 rounded-lg border border-neutral-200 overflow-hidden bg-[color:var(--color-bg-base)]">
-              <img src={s.img.src} width={s.img.w} height={s.img.h} alt={s.img.alt} loading="lazy" class="w-full h-auto" />
-            </div>
+      <ol class="how">
+        {steps.map((s) => (
+          <li>
+            <h3 class="h-sub">{s.t}</h3><p class="soft">{s.b}</p>
+            <img src={s.img.src} width={s.img.w} height={s.img.h} alt={s.img.alt} loading="lazy" class="shot" />
           </li>
         ))}
       </ol>
@@ -351,40 +320,32 @@ const tipAttrs = (code: string) => {
   </section>
 
   <!-- 為什麼分 30 國 -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 grid lg:grid-cols-2 gap-8 items-center">
+  <section class="band band-mist">
+    <div class="wrap pair mid">
       <div>
-        <header class="sec-head mb-6">
-          <p class="kicker">Why {countries.length} Sites</p>
-          <h2 class="section-title mt-2">為什麼一國一站</h2>
-          <p class="sec-lead">每個國家核准的藥和適應症都不同，同一個藥在這國算新用途，在別國可能早就核准了。所以每站接該國的藥品註冊或給付清單資料，用當地資料判斷什麼才算「新」。</p>
+        <header class="side-h">
+          <H t="為什麼一國一站" />
+          <p>每個國家核准的藥和適應症都不同，同一個藥在這國算新用途，在別國可能早就核准了。所以每站接該國的藥品註冊或給付清單資料，用當地資料判斷什麼才算「新」。</p>
         </header>
-        <div class="grid grid-cols-2 gap-4 text-sm">
-          <div class="rounded-xl bg-white border border-neutral-200 p-4">
-            <p class="font-bold">各國一樣</p>
-            <p class="mt-1 text-[color:var(--color-ink-soft)]">AI 模型、PubMed 與 ClinicalTrials.gov、L1 到 L5 判定</p>
-          </div>
-          <div class="rounded-xl bg-white border border-neutral-200 p-4">
-            <p class="font-bold">各國不同</p>
-            <p class="mt-1 text-[color:var(--color-ink-soft)]">藥品資料的來源（藥監機關許可證或給付清單）、收錄的藥、語言</p>
-          </div>
+        <div class="rows">
+          <div><p class="k">各國一樣</p><p>AI 模型、PubMed 與 ClinicalTrials.gov、L1 到 L5 判定</p></div>
+          <div><p class="k">各國不同</p><p>藥品資料的來源（藥監機關許可證或給付清單）、收錄的藥、語言</p></div>
         </div>
       </div>
-      <img src={IMG.countries.src} width={IMG.countries.w} height={IMG.countries.h} alt={IMG.countries.alt} loading="lazy" class="w-full h-auto rounded-2xl" />
+      <img src={IMG.countries.src} width={IMG.countries.w} height={IMG.countries.h} alt={IMG.countries.alt} loading="lazy" class="art-img" />
     </div>
   </section>
 
   <!-- 覆蓋地圖＋國家清單 -->
-  <section id="countries" class="py-14 md:py-20 scroll-mt-24">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">Coverage</p>
-        <h2 class="section-title mt-2">{countries.length} 個國家與地區</h2>
-        <p class="sec-lead">點地圖或清單進各國站。卡片上寫的是該站實際使用的藥品資料，以各站自己的資料來源頁為準；方法細節見<a href="/medical/txgnn/methodology/" class="underline underline-offset-2 text-[color:var(--color-brand)]">方法與資料來源</a>。藥物報告份數為 {drugPagesDate} 各站 drugs.json 的公開藥物頁數。</p>
+  <section id="countries" class="band">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t={`${countries.length} 個國家與地區`} />
+        <p>點地圖或清單進各國站。卡片上寫的是該站實際使用的藥品資料，以各站自己的資料來源頁為準；方法細節見<a href="/medical/txgnn/methodology/" class="u">方法與資料來源</a>。藥物報告份數為 {drugPagesDate} 各站 drugs.json 的公開藥物頁數。</p>
       </header>
 
-      <div class="map-wrap relative hidden sm:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-4">
-        <figure class="rounded-2xl bg-white border border-neutral-200 p-3 md:p-4 shadow-sm">
+      <div class="map-wrap">
+        <figure>
           <svg viewBox={`0 0 ${W.w} ${W.h}`} class="w-full h-auto" role="group" aria-label={`TxGNN ${countries.length} 個國家與地區站台分布圖`}>
             <path d={W.land} class="map-land" />
             {Object.entries(W.shapes).map(([code, d]) => (
@@ -398,9 +359,9 @@ const tipAttrs = (code: string) => {
               </a>
             ))}
           </svg>
-          <figcaption class="mt-2 text-xs text-[color:var(--color-ink-muted)]">香港、新加坡只標點。底圖：Natural Earth。</figcaption>
+          <figcaption class="note">香港、新加坡只標點。底圖：Natural Earth。</figcaption>
         </figure>
-        <figure class="rounded-2xl bg-white border border-neutral-200 p-3 md:p-4 shadow-sm">
+        <figure>
           <svg viewBox={`0 0 ${E.w} ${E.h}`} class="w-full h-auto" role="group" aria-label="歐洲站台放大圖">
             <path d={E.land} class="map-land" />
             {Object.entries(E.shapes).map(([code, d]) => (
@@ -413,28 +374,25 @@ const tipAttrs = (code: string) => {
               </a>
             ))}
           </svg>
-          <figcaption class="mt-2 text-xs text-[color:var(--color-ink-muted)]">歐洲放大。大圓點是歐盟站（布魯塞爾）。</figcaption>
+          <figcaption class="note">歐洲放大。大圓點是歐盟站（布魯塞爾）。</figcaption>
         </figure>
         <div id="map-tip" class="map-tip" role="tooltip" hidden></div>
       </div>
 
-      <div class="mt-10 space-y-8">
+      <div class="regs">
         {REGIONS.map((r) => (
           <div>
-            <h3 class="text-lg font-bold text-[color:var(--color-ink)]">{r.label}</h3>
-            <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <h3>{r.label}</h3>
+            <ul>
               {r.codes.map((code) => {
                 const i = info(code);
                 return (
                   <li>
-                    <a href={i.url} target="_blank" rel="noopener" title={`${i.basis}．${i.langs}`} class="group flex h-full items-center gap-3 rounded-xl bg-white border border-neutral-200 px-4 py-3 shadow-sm hover:border-[color:var(--color-brand)] transition-colors">
-                      <span class="text-2xl leading-none" aria-hidden="true">{i.flag}</span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)]">{i.name} TxGNN（{i.brand}）</span>
-                        <span class="block text-xs text-[color:var(--color-ink-soft)] truncate">{i.basisShort}</span>
-                        {i.pages && <span class="block text-xs text-[color:var(--color-ink-soft)]"><span class="tabular-nums" data-live-cc={code}>{i.pages}</span> 份藥物報告</span>}
-                        {gallerySites.has(code) && <span class="mt-1 inline-block rounded px-1.5 text-xs font-medium bg-[color:var(--color-orange-50)] text-[color:var(--color-brand-deep)]" title="這一站的 SMART App 已上架 SMART App Gallery">SMART App 已上架</span>}
-                      </span>
+                    <a href={i.url} target="_blank" rel="noopener" title={`${i.basis}．${i.langs}`}>
+                      <b>{i.name} TxGNN（{i.brand}）</b>
+                      <span>{i.basisShort}</span>
+                      {i.pages && <span><span class="n" data-live-cc={code}>{i.pages}</span> 份藥物報告</span>}
+                      {gallerySites.has(code) && <span class="app" title="這一站的 SMART App 已上架 SMART App Gallery">SMART App 已上架</span>}
                     </a>
                   </li>
                 );
@@ -447,63 +405,50 @@ const tipAttrs = (code: string) => {
   </section>
 
   <!-- 系統怎麼運作（HTML/CSS 圖解） -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">How It Works</p>
-        <h2 class="section-title mt-2">預測新適應症怎麼來</h2>
-        <p class="sec-lead">細節與已知限制寫在<a href="/medical/txgnn/methodology/" class="underline underline-offset-2 text-[color:var(--color-brand)]">方法與資料來源</a>。</p>
+  <section class="band band-mist">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t="預測新適應症怎麼來" />
+        <p>細節與已知限制寫在<a href="/medical/txgnn/methodology/" class="u">方法與資料來源</a>。</p>
       </header>
-      <ol class="flow grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {pipeline.map((p, i) => (
-          <li class="flow-step rounded-2xl bg-white border border-neutral-200 p-5 shadow-sm">
-            <span class="flow-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={p.icon} /></svg>
-            </span>
-            <p class="mt-3 text-xs font-bold text-[color:var(--color-brand)] tabular-nums">步驟 {i + 1}</p>
-            <h3 class="font-bold text-[color:var(--color-ink)]">{p.t}</h3>
-            <p class="mt-1 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{p.b}</p>
-          </li>
-        ))}
-      </ol>
+      <ol class="line-flow n5">{pipeline.map((p) => <li><h3>{p.t}</h3><p>{p.b}</p></li>)}</ol>
     </div>
   </section>
 
   <!-- 每一頁怎麼被檢查 -->
-  <section id="review" class="py-14 md:py-20 scroll-mt-24">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <header class="sec-head">
-        <p class="kicker">Review</p>
-        <h2 class="section-title mt-2">每一頁怎麼被檢查</h2>
-        <p class="sec-lead">藥物頁是程式產生的，難免寫錯許可證張數或上市狀態。各站把每一次更正和加註公開記下來，讀者可以自己對。</p>
+  <section id="review" class="band">
+    <div class="wrap">
+      <header class="sec-h">
+        <H t="每一頁怎麼被檢查" />
+        <p>藥物頁是程式產生的，難免寫錯許可證張數或上市狀態。各站把每一次更正和加註公開記下來，讀者可以自己對。</p>
       </header>
-      <div class="grid md:grid-cols-2 gap-5">
-        <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
-          <h3 class="text-lg font-bold text-[color:var(--color-ink)]">公開的查核紀錄</h3>
-          <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">
+      <div class="ruled chk">
+        <div>
+          <h3>公開的查核紀錄</h3>
+          <p>
             {countries.length} 站都有藥物頁查核紀錄檔（{REVIEWS_ALL_SITES_SINCE} 起全站）。這些是程式加 AI 依各國主管機關資料、官方仿單或資料庫原文做的查核更正與附出處加註，不是藥師逐筆人工審閱；記在各站公開 repo 的 <code class="break-all">docs/_data/drug_reviews.json</code>，藥物頁上用查核框和「查核紀錄」表呈現。{countries.length} 站合計{wan(totalReviews)}筆有效紀錄（不含已撤回或已被取代的，資料日期 {countsDate}）{emptyReviewSites.length > 0 && <>，其中{emptyReviewSites.join('、')}站目前還沒有紀錄</>}。
           </p>
         </div>
-        <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
-          <h3 class="text-lg font-bold text-[color:var(--color-ink)]">三條原則</h3>
-          <ol class="mt-2 space-y-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)] list-decimal pl-5">
+        <div>
+          <h3>三條原則</h3>
+          <ol>
             <li>許可證、上市狀態這類基本事實，照主管機關資料更正。</li>
             <li>模型的預測原文不刪、不改寫，只加註。</li>
-            <li>證據等級只能經「重審」改變：依<a href="/medical/txgnn/methodology/" class="underline underline-offset-2 text-[color:var(--color-brand)]">方法頁</a>的 L1 到 L5 定義重查 PubMed 與 ClinicalTrials.gov，結果可能是維持、降級、升級或撤回，原等級留在紀錄裡。</li>
+            <li>證據等級只能經「重審」改變：依<a href="/medical/txgnn/methodology/" class="u">方法頁</a>的 L1 到 L5 定義重查 PubMed 與 ClinicalTrials.gov，結果可能是維持、降級、升級或撤回，原等級留在紀錄裡。</li>
           </ol>
         </div>
-        <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
-          <h3 class="text-lg font-bold text-[color:var(--color-ink)]">撤回的預測不對外發布</h3>
-          <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">重審後撤回的預測，不進搜尋索引、FHIR 資源，也不進證據監測。</p>
-          <h3 class="mt-5 text-lg font-bold text-[color:var(--color-ink)]">許可證資訊每週自動更新</h3>
-          <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">各站每週依主管機關或給付清單的最新資料，重算許可證張數與狀態。每站建置時有一道關卡：頁面寫的許可證狀態或張數跟最新資料相反，就擋下不發布。</p>
+        <div>
+          <h3>撤回的預測不對外發布</h3>
+          <p>重審後撤回的預測，不進搜尋索引、FHIR 資源，也不進證據監測。</p>
+          <h3 class="nx">許可證資訊每週自動更新</h3>
+          <p>各站每週依主管機關或給付清單的最新資料，重算許可證張數與狀態。每站建置時有一道關卡：頁面寫的許可證狀態或張數跟最新資料相反，就擋下不發布。</p>
         </div>
-        <div class="min-w-0 rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
-          <h3 class="text-lg font-bold text-[color:var(--color-ink)]">資料可以下載驗證</h3>
-          <p class="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">{countries.length} 站各自有公開的 GitHub repo，預測與證據包放在 repo 的 Release（網址格式 github.com/yao-care/{'{站名}'}/releases），可以下載回去自己核對。例如：</p>
-          <ul class="mt-2 space-y-1.5 text-sm list-disc pl-5">
+        <div>
+          <h3>資料可以下載驗證</h3>
+          <p>{countries.length} 站各自有公開的 GitHub repo，預測與證據包放在 repo 的 Release（網址格式 github.com/yao-care/{'{站名}'}/releases），可以下載回去自己核對。例如：</p>
+          <ul>
             {REPO_EXAMPLES.map((r) => (
-              <li><a href={`https://github.com/yao-care/${r}`} target="_blank" rel="noopener" class="underline underline-offset-2 text-[color:var(--color-brand)]">{r} 原始碼</a>．<a href={`https://github.com/yao-care/${r}/releases`} target="_blank" rel="noopener" class="underline underline-offset-2 text-[color:var(--color-brand)]">{r} Release</a></li>
+              <li><a href={`https://github.com/yao-care/${r}`} target="_blank" rel="noopener" class="u">{r} 原始碼</a>．<a href={`https://github.com/yao-care/${r}/releases`} target="_blank" rel="noopener" class="u">{r} Release</a></li>
             ))}
           </ul>
         </div>
@@ -512,31 +457,26 @@ const tipAttrs = (code: string) => {
   </section>
 
   <!-- 給醫療院所 -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 grid lg:grid-cols-2 gap-8 items-center">
-      <img src={IMG.smart.src} width={IMG.smart.w} height={IMG.smart.h} alt={IMG.smart.alt} loading="lazy" class="w-full h-auto rounded-2xl order-2 lg:order-1" />
-      <div class="order-1 lg:order-2">
-        <header class="sec-head mb-6">
-          <p class="kicker">For Hospitals</p>
-          <h2 class="section-title mt-2">醫院免費接進病歷</h2>
-          <p class="sec-lead">TxGNN 支援 SMART on FHIR 標準（讓外部 App 安全接進電子病歷的開放標準），可在支援 SMART 的 EHR 中啟動，醫師在病歷裡就能看到病人用藥的潛在新適應症。目前有 {galleryApps.length} 個國家站的 SMART App 已上架 SMART App Gallery：{galleryApps.map((a) => a.label).join('、')}。</p>
-          <p class="mt-3 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">各站也把藥物與預測輸出成 FHIR 資源，院內系統可以直接讀。{countries.length} 站合計 <strong class="tabular-nums text-[color:var(--color-ink)]" data-count={totalFhir} data-live-total="fhir">{nf(totalFhir)}</strong> 筆（MedicationKnowledge 與 ClinicalUseDefinition）。</p>
-          <p class="mt-1 text-xs text-[color:var(--color-ink-muted)]" data-live-note="fhir" aria-live="polite">資料日期 {fhirDate}：各站 /fhir/metadata 回報的資源數，只含有公開藥物頁的藥。</p>
+  <section class="band">
+    <div class="wrap pair mid">
+      <img src={IMG.smart.src} width={IMG.smart.w} height={IMG.smart.h} alt={IMG.smart.alt} loading="lazy" class="art-img" />
+      <div class="hosp">
+        <header class="side-h">
+          <H t="醫院免費接進病歷" />
+          <p>TxGNN 支援 SMART on FHIR 標準（讓外部 App 安全接進電子病歷的開放標準），可在支援 SMART 的 EHR 中啟動，醫師在病歷裡就能看到病人用藥的潛在新適應症。目前有 {galleryApps.length} 個國家站的 SMART App 已上架 SMART App Gallery：{galleryApps.map((a) => a.label).join('、')}。</p>
+          <p>各站也把藥物與預測輸出成 FHIR 資源，院內系統可以直接讀。{countries.length} 站合計 <strong data-count={totalFhir} data-live-total="fhir">{nf(totalFhir)}</strong> 筆（MedicationKnowledge 與 ClinicalUseDefinition）。</p>
+          <p class="note" data-live-note="fhir" aria-live="polite">資料日期 {fhirDate}：各站 /fhir/metadata 回報的資源數，只含有公開藥物頁的藥。</p>
         </header>
-        <div class="flex flex-wrap items-center gap-3">
-          <a href={galleryOrgUrl} target="_blank" rel="noopener" class="btn-brand">在 SMART App Gallery 看全部 {galleryApps.length} 個 App</a>
-        </div>
-        <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <p><a href={galleryOrgUrl} target="_blank" rel="noopener" class="act"><span>在 SMART App Gallery 看全部 {galleryApps.length} 個 App</span></a></p>
+        <ul class="apps">
           {galleryApps.map((a) => (
-            <li><a href={a.galleryUrl} target="_blank" rel="noopener" class="underline underline-offset-2 text-[color:var(--color-brand)]">{a.label}站 App</a>{a.listedAt && <span class="ml-1 text-xs text-[color:var(--color-ink-muted)] tabular-nums">（{a.listedAt} 上架）</span>}</li>
+            <li><a href={a.galleryUrl} target="_blank" rel="noopener" class="u">{a.label}站 App</a>{a.listedAt && <span>（{a.listedAt} 上架）</span>}</li>
           ))}
         </ul>
       </div>
       {/* 給 AI 與研究者：MCP 查詢介面尚未開發，先不放。完成後在這裡加一段（說明用途＋端點文件連結）。 */}
     </div>
   </section>
-
-  <RelatedTopics product="txgnn" wide />
 
   <ProductCta
     product={product}
@@ -546,231 +486,124 @@ const tipAttrs = (code: string) => {
 
   <Fragment slot="news">
     <!-- 模型出處與免責 -->
-    <section class="py-14 md:py-20 border-t border-neutral-200/70">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 grid md:grid-cols-2 gap-5">
-        <div class="rounded-2xl bg-white border border-neutral-200 p-6">
-          <h2 class="text-xl font-bold">模型出處</h2>
-          <p class="mt-3 text-sm leading-relaxed">
+    <section class="band">
+      <div class="wrap pair">
+        <div>
+          <H t="模型出處" />
+          <p class="gap">
             TxGNN 由哈佛醫學院 Zitnik Lab 開發（Huang K, … , Zitnik M. <em>Nature Medicine</em> 2024，
-            <a href="https://doi.org/10.1038/s41591-024-03233-x" target="_blank" rel="noopener" class="underline underline-offset-2 text-[color:var(--color-brand)]">DOI 10.1038/s41591-024-03233-x</a>），MIT 授權。
+            <a href="https://doi.org/10.1038/s41591-024-03233-x" target="_blank" rel="noopener" class="u">DOI 10.1038/s41591-024-03233-x</a>），MIT 授權。
             藥提醒科技<strong>不是原作者</strong>，負責接上各國藥證、建站、FHIR 與 SMART 整合和收集證據。
           </p>
         </div>
-        <div class="rounded-2xl bg-neutral-50 border border-neutral-200 p-6">
-          <h2 class="text-xl font-bold">醫療免責聲明</h2>
-          <p class="mt-3 text-sm leading-relaxed">
+        <div>
+          <H t="醫療免責聲明" />
+          <p class="gap">
             網站上的預測都是研究參考，<strong>不是醫療建議</strong>，多數還沒經臨床試驗驗證。請不要自行開始、停止或更換用藥，有疑問請與醫師或藥師討論。
           </p>
         </div>
       </div>
     </section>
     <!-- 近期更新（取代原本停在 2026-07-09 的議題追蹤區塊；只寫查得到日期的事，查不到的不標日期） -->
-    <section class="py-14 md:py-20 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <header class="sec-head">
-          <p class="kicker">Updates</p>
-          <h2 class="section-title mt-2">近期更新</h2>
+    <section class="band band-mist">
+      <div class="wrap">
+        <header class="sec-h">
+          <H t="近期更新" />
         </header>
-        <ul class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <ul class="ruled n4">
           {MILESTONES.map((m) => (
-            <li class="rounded-xl bg-white border border-neutral-200 p-5">
-              {m.date ? <time class="block text-xs text-[color:var(--color-ink-soft)] tabular-nums" datetime={m.date}>{m.date}</time> : <span class="block text-xs text-[color:var(--color-ink-soft)]">持續進行</span>}
-              <p class="mt-1 font-bold text-base leading-snug text-[color:var(--color-ink)]">{m.t}</p>
-              <p class="mt-1 text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{m.b}</p>
+            <li>
+              {m.date ? <time class="tag" datetime={m.date}>{m.date}</time> : <span class="tag">持續進行</span>}
+              <p class="k">{m.t}</p>
+              <p>{m.b}</p>
             </li>
           ))}
         </ul>
-        <p class="mt-6 text-sm text-[color:var(--color-ink-soft)]">過去的議題評論已封存，見<a href="/news/" class="underline underline-offset-2 text-[color:var(--color-brand)]">議題追蹤封存</a>；新的動態見<a href="/topics/explainable-medical-ai/" class="underline underline-offset-2 text-[color:var(--color-brand)]">可解釋醫療 AI 主題頁</a>。</p>
+        <p class="gap">過去的議題評論已封存，見<a href="/news/" class="u">議題追蹤封存</a>；新的動態見<a href="/topics/explainable-medical-ai/" class="u">可解釋醫療 AI 主題頁</a>。</p>
       </div>
     </section>
   </Fragment>
 </ProductLayout>
 
 <style>
-  .kicker {
-    font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-brand);
-  }
-  /* 段落標頭一律靠左：小標、大標、導言同一條左緣 */
-  .sec-head {
-    max-width: 48rem;
-    margin-bottom: 2.5rem;
-    text-align: left;
-  }
-  .sec-head :global(.section-title) {
-    text-align: left;
-    margin-left: 0;
-    margin-right: 0;
-  }
-  .sec-lead {
-    margin-top: 0.75rem;
-    font-size: var(--text-base);
-    line-height: 1.6;
-    color: var(--color-ink-soft);
-  }
-  .stat {
-    border-radius: 0.75rem;
-    background: var(--color-bg-base);
-    border: 1px solid var(--color-neutral-200);
-    padding: 0.75rem 1rem;
-  }
-  .stat dd {
-    display: flex;
-    flex-direction: column;
-  }
-  .stat-num {
-    font-size: var(--text-xl);
-    line-height: 1.2;
-    font-weight: 700;
-    color: var(--color-brand);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .stat-unit {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  .btn-outline-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.375rem;
-    font-weight: 500;
-    border: 2px solid var(--color-brand);
-    color: var(--color-brand);
-    transition: background-color 0.15s, color 0.15s;
-  }
-  .btn-outline-brand:hover,
-  .btn-outline-brand:focus-visible {
-    background: var(--color-brand);
-    color: var(--color-bg-base);
-  }
-  .level-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    padding: 0 0.5rem;
-    border-radius: 0.375rem;
-    font-weight: 700;
-    font-size: var(--text-xs);
-    background: var(--color-orange-100);
-    color: var(--color-brand-deep);
-  }
-  .ex-ph {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 4 / 3;
-    background: var(--color-orange-50);
-    color: var(--color-brand-soft);
-  }
-  .ex-ph svg {
-    width: 35%;
-    height: auto;
-  }
-  .step-num {
-    display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.5rem;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    background: var(--color-brand);
-    color: var(--color-bg-base);
-  }
-  .ladder-track {
-    display: block;
-  }
-  .ladder-bar {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-    border-radius: 0.5rem;
-    padding: 0.25rem 0.875rem;
-  }
-  .ladder-text {
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-  .ladder-1 { background: var(--color-brand); color: var(--color-bg-base); }
-  .ladder-2 { background: var(--color-brand-soft); color: var(--color-bg-base); }
-  .ladder-3 { background: var(--color-orange-200); color: var(--color-ink); }
-  .ladder-4 { background: var(--color-orange-100); color: var(--color-ink); }
-  .ladder-5 { background: var(--color-neutral-100); color: var(--color-ink); }
-  @media (min-width: 640px) {
-    .ladder-bar { width: var(--w); }
-  }
-  .flow-step {
-    position: relative;
-  }
-  .flow-icon {
-    display: inline-flex;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 9999px;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-orange-50);
-    color: var(--color-brand);
-  }
-  .flow-icon svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-  @media (min-width: 1024px) {
-    .flow-step:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 2.75rem;
-      right: -1rem;
-      width: 1rem;
-      border-top: 2px dashed var(--color-orange-200);
-    }
-  }
-  .map-land { fill: var(--color-neutral-100); }
+  .say { margin-top: 0.9rem; }
+  .art-img { display: block; width: 100%; height: auto; }
+  .stats { margin-top: 1.75rem; display: grid; grid-template-columns: auto auto 1fr; gap: 0 1.75rem; }
+  .stats dt { font-size: var(--text-title); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stats dd { color: var(--color-text-soft); line-height: 1.5; }
+  .u { color: var(--color-brand); text-decoration: underline; text-underline-offset: 0.25em; }
+  .band-mist .u { color: var(--color-brand-deep); }
+  .u2 { text-decoration: underline; text-underline-offset: 0.25em; }
+  .side-h > * + * { margin-top: 1rem; }
+  .side-h { margin-bottom: 1.75rem; }
+  .gap { margin-top: 1rem; }
+
+  .exs { display: grid; gap: 3rem; }
+  .exs .art-img { aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 1rem; }
+  .noimg { display: grid; place-items: center; background: var(--color-orange-50); color: var(--color-brand); }
+  .noimg svg { width: 34%; }
+  .exs h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: var(--text-base); font-weight: 700; line-height: 1.35; border-top: 2px solid var(--color-text); padding-top: 0.75rem; }
+  .lvl { flex: none; font-weight: 800; color: var(--color-brand); }
+  .from { margin-top: 0.75rem; color: var(--color-text-soft); }
+  .to { font-size: var(--text-sm); }
+  .to strong { color: var(--color-brand); }
+  .exs .soft { margin-top: 0.5rem; }
+  .exs summary, .counter summary { cursor: pointer; padding-block: 0.7rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+  :is(.exs, .counter) details > * + *, .counter > * + * { margin-top: 0.6rem; }
+  :is(.exs details, .counter, .chk) ul { list-style: disc; padding-left: 1.25rem; }
+  .chk ol { list-style: decimal; padding-left: 1.5rem; color: var(--color-text-soft); }
+  .chk li + li { margin-top: 0.4rem; }
+  .warn { margin-top: 0.5rem; font-weight: 600; color: var(--color-critical); }
+
+  .ladder li { display: grid; grid-template-columns: 3rem 1fr; align-items: center; width: 100%; min-height: 3.25rem; padding: 0.4rem 1rem; margin-top: 3px; line-height: 1.45; }
+  .l1 { background: var(--color-brand-deep); color: var(--color-paper); }
+  .l2 { background: var(--color-brand); color: var(--color-paper); }
+  .l3 { background: var(--color-orange-200); }
+  .l4 { background: var(--color-orange-100); }
+  .l5 { background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule); }
+  .counter { margin-top: 2rem; max-width: 52rem; }
+
+  .how { display: grid; gap: 2.25rem; }
+  .how .shot { margin-top: 0.9rem; }
+
+  .map-wrap { display: none; position: relative; gap: 1.5rem; }
+  .map-wrap svg { width: 100%; height: auto; }
+  .regs { margin-top: 2rem; display: grid; gap: 2rem; }
+  .regs h3 { font-size: var(--text-sm); font-weight: 700; border-top: 2px solid var(--color-text); padding-top: 0.75rem; }
+  .regs ul { display: grid; column-gap: 2.5rem; }
+  .regs a { display: grid; padding-block: 0.8rem; line-height: 1.5; border-bottom: 1px solid var(--color-rule); height: 100%; align-content: start; }
+  .regs a > span { color: var(--color-text-soft); }
+  .regs a:hover b { color: var(--color-brand); }
+  .regs a > .app { color: var(--color-brand); font-weight: 600; }
+  .n { font-variant-numeric: tabular-nums; }
+
+  .chk .nx { margin-top: 1.5rem; }
+  .chk code { overflow-wrap: anywhere; }
+  .chk { row-gap: 3rem; }
+  .apps { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; }
+  .apps span { color: var(--color-text-soft); font-variant-numeric: tabular-nums; }
+  .ruled .k { color: var(--color-text); }
+  .ruled .tag { font-variant-numeric: tabular-nums; }
+
+  .map-land { fill: var(--color-rule); }
   .map-country { fill: var(--color-orange-200); }
-  .map-eubox {
-    fill: none;
-    stroke: var(--color-neutral-400);
-    stroke-width: 1;
-    stroke-dasharray: 4 3;
-  }
+  .map-eubox { fill: none; stroke: var(--color-text-soft); stroke-width: 1; stroke-dasharray: 4 3; }
   .map-hit { fill: transparent; }
-  .map-dot {
-    fill: var(--color-brand);
-    stroke: var(--color-bg-base);
-    stroke-width: 1.5;
-    transition: fill 0.15s;
-  }
-  .map-pin {
-    cursor: pointer;
-    outline: none;
-  }
-  .map-pin:hover .map-dot,
-  .map-pin:focus-visible .map-dot {
-    fill: var(--color-brand-deep);
-    stroke: var(--color-ink);
-    stroke-width: 2;
-  }
-  .map-tip {
-    position: absolute;
-    z-index: 10;
-    pointer-events: none;
-    max-width: 22rem;
-    padding: 0.625rem 0.875rem;
-    border-radius: 0.5rem;
-    background: var(--color-neutral-900);
-    color: var(--color-bg-base);
-    font-size: var(--text-xs);
-    line-height: 1.5;
-    box-shadow: 0 6px 20px color-mix(in oklch, var(--color-neutral-900) 30%, transparent);
+  .map-dot { fill: var(--color-brand); stroke: var(--color-paper); stroke-width: 1.5; transition: fill 0.15s; }
+  .map-pin { cursor: pointer; outline: none; }
+  .map-pin:hover .map-dot, .map-pin:focus-visible .map-dot { fill: var(--color-brand-deep); stroke: var(--color-text); stroke-width: 2; }
+  .map-tip { position: absolute; z-index: 10; pointer-events: none; max-width: 22rem; padding: 0.625rem 0.875rem; background: var(--color-text); color: var(--color-paper); font-size: var(--text-xs); line-height: 1.5; }
+
+  @media (min-width: 40rem) { .map-wrap { display: grid; margin-bottom: 3rem; } .ladder li { width: var(--w); min-width: 24rem; } }
+  @media (min-width: 48rem) { .regs ul { grid-template-columns: 1fr 1fr; } .how { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } .exs { grid-template-columns: 1fr 1fr; gap: 3rem 2rem; } }
+  @media (min-width: 64rem) {
+    .mid { align-items: center; }
+    .exs { grid-template-columns: repeat(3, 1fr); gap: 3.5rem; }
+    .how { gap: 3.5rem; align-items: start; }
+    .map-wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+    .regs > div { display: grid; grid-template-columns: 12rem 1fr; border-top: 2px solid var(--color-text); }
+    .regs h3 { border: 0; }
+    .regs ul { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 

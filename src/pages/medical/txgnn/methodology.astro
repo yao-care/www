@@ -1,8 +1,10 @@
 ---
+import H from '../../../components/v26/H.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Nav from '../../../components/Nav.astro';
 import FooterLinks from '../../../components/FooterLinks.astro';
-import ContactMap from '../../../components/ContactMap.astro';
+import ContactBlock from '../../../components/v26/ContactBlock.astro';
+import PageHead from '../../../components/v26/PageHead.astro';
 import { SITE } from '../../../site.config';
 import { TXGNN_SITES, txgnnSiteUrl } from '../../../seo.config';
 import countries from '../../../data/txgnn-countries.json';
@@ -141,48 +143,29 @@ const breadcrumb = {
 ---
 <BaseLayout title={pageTitle} description={pageDescription} ogImage="/assets/images/og/txgnn.png" ogType="article" extraSchema={[articleSchema, datasetSchema, breadcrumb]}>
   <Nav />
-  <main class="pt-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a><span class="mx-1.5">›</span>
-      <a href="/medical/" class="hover:text-[color:var(--color-brand)]">智慧醫療</a><span class="mx-1.5">›</span>
-      <a href="/medical/txgnn/" class="hover:text-[color:var(--color-brand)]">TxGNN 老藥新用</a><span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">方法與資料來源</span>
-    </div>
-
-    <section class="py-12 md:py-16">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Methodology &amp; Data Sources</p>
-        <h1 class="mt-3 text-3xl md:text-4xl font-bold leading-tight">{countries.length} 國老藥新用：方法與資料來源</h1>
-        <p class="mt-5 text-base md:text-lg leading-relaxed">
-          {countries.length} 個國家與地區的站，用的是同一個 TxGNN 模型、同一套證據等級。不同的是每一國的藥證資料：
+  <main class="v26">
+    <PageHead
+      crumbs={[{ href: '/medical/', label: '智慧醫療' }, { href: '/medical/txgnn/', label: 'TxGNN 老藥新用' }]}
+      here="方法與資料來源"
+      title={`${countries.length} 國老藥新用：方法與資料來源`}
+      small
+      facts={[
+        { value: String(countries.length), label: '個國家與地區' },
+        { value: String(langCount), label: '種語言（含英文）' },
+        { value: nf(totalDrugPages), label: `份藥物報告頁（${drugPagesDate}）` },
+        { value: FHIR_RESOURCES, label: `筆 FHIR 資源（${drugPagesDate}）` },
+      ]}
+    >
+      <p class="in">
+        {countries.length} 個國家與地區的站，用的是同一個 TxGNN 模型、同一套證據等級。不同的是每一國的藥證資料：
           來源、詳細程度、更新方式都不一樣。這一頁把每一國用了什麼資料、有什麼限制列出來，方便你判斷結果能信到什麼程度。
-        </p>
-      </div>
-    </section>
+      </p>
+    </PageHead>
 
-    <section class="pb-4">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
-          {[
-            { v: countries.length, u: '個國家與地區' },
-            { v: langCount, u: '種語言（含英文）' },
-            { v: nf(totalDrugPages), u: `份藥物報告頁（${drugPagesDate}）` },
-            { v: FHIR_RESOURCES, u: `筆 FHIR 資源（${drugPagesDate}）` },
-          ].map((s) => (
-            <div class="rounded-xl bg-white border border-neutral-200 px-4 py-4 shadow-sm text-center">
-              <div class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)] tabular-nums">{s.v}</div>
-              <div class="text-xs text-[color:var(--color-ink-soft)] mt-1">{s.u}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 方法摘要 -->
-    <section class="py-12 md:py-16">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <h2 class="text-2xl md:text-3xl font-bold">預測新適應症是怎麼來的</h2>
-        <div class="mt-5 space-y-4 text-base leading-relaxed">
+    <section class="band band-mist">
+      <div class="wrap split">
+        <H t="預測新適應症是怎麼來的" />
+        <div class="body measure">
           <p>
             TxGNN 的深度學習模型替每一組「藥物、疾病」打一個 0 到 1 的分數。接著拿 TxGNN 使用的知識圖譜 PrimeKG，
             列出這個藥已經記錄的適應症、仿單外用途和禁忌症，和模型預測逐筆比對。疾病名稱相同的剔除，剩下的才列為「預測新適應症」。
@@ -197,39 +180,20 @@ const breadcrumb = {
       </div>
     </section>
 
-    <!-- 證據等級 -->
-    <section class="py-12 md:py-16 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <h2 class="text-2xl md:text-3xl font-bold">證據等級 L1 到 L5</h2>
-        <p class="mt-2 text-base text-[color:var(--color-ink-soft)]">定義以台灣站 TwTxGNN 公開的方法說明為準，{countries.length} 國共用。</p>
-        <div class="mt-6 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="bg-neutral-50 border-b border-neutral-200 text-[color:var(--color-ink-soft)]">
-                <th class="text-left py-3 px-4 font-medium">等級</th>
-                <th class="text-left py-3 px-4 font-medium">證據類型</th>
-                <th class="text-left py-3 px-4 font-medium">判定條件</th>
-              </tr>
-            </thead>
-            <tbody>
-              {LEVELS.map((l, i) => (
-                <tr class:list={[i > 0 && 'border-t border-neutral-100']}>
-                  <td class="py-3 px-4 font-bold text-[color:var(--color-brand-deep)]">{l.k}</td>
-                  <td class="py-3 px-4">{l.t}</td>
-                  <td class="py-3 px-4 text-[color:var(--color-ink-soft)]">{l.b}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <section class="band wrap">
+      <div class="sec-h"><H t="證據等級 L1 到 L5" /><p>定義以台灣站 TwTxGNN 公開的方法說明為準，{countries.length} 國共用。</p></div>
+      <div class="tbl lv">
+        <table>
+          <thead><tr><th>等級</th><th>證據類型</th><th>判定條件</th></tr></thead>
+          <tbody>{LEVELS.map((l) => <tr><td><b>{l.k}</b></td><td>{l.t}</td><td>{l.b}</td></tr>)}</tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 已知限制（全站共通） -->
-    <section class="py-12 md:py-16">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <h2 class="text-2xl md:text-3xl font-bold">已知限制</h2>
-        <ul class="mt-5 space-y-4 text-base leading-relaxed list-disc pl-6">
+    <section class="band band-mist">
+      <div class="wrap split">
+        <H t="已知限制" />
+        <ul class="ticks">
           <li>
             比對已知用途時，看的是疾病名稱是否<strong>完全相同</strong>。已知疾病的子型仍可能被列為新適應症，全站大約 6% 的預測屬於這種情況，
             例如降血壓藥 lisinopril 被列出各型心肌梗塞。
@@ -242,71 +206,51 @@ const breadcrumb = {
       </div>
     </section>
 
-    <!-- 30 國對照表 -->
-    <section class="py-12 md:py-16 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <h2 class="text-2xl md:text-3xl font-bold">{countries.length} 國對照表</h2>
-        <p class="mt-2 text-base text-[color:var(--color-ink-soft)]">依藥物報告頁數排序。數字為 {drugPagesDate} 統計、各站可收錄的藥物報告頁；空白代表資料裡沒有記錄。</p>
-        <div class="mt-6 overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm">
-          <table class="w-full text-sm min-w-[72rem]">
-            <thead>
-              <tr class="bg-neutral-50 border-b border-neutral-200 text-[color:var(--color-ink-soft)]">
-                <th class="text-left py-3 px-4 font-medium">國家與地區</th>
-                <th class="text-left py-3 px-4 font-medium">主管機關</th>
-                <th class="text-left py-3 px-4 font-medium">資料來源</th>
-                <th class="text-left py-3 px-4 font-medium">資料日期</th>
-                <th class="text-left py-3 px-4 font-medium">來源更新頻率</th>
-                <th class="text-right py-3 px-4 font-medium">藥物報告頁</th>
-                <th class="text-left py-3 px-4 font-medium">語言</th>
-                <th class="text-left py-3 px-4 font-medium">已知限制</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c, i) => (
-                <tr class:list={[i > 0 && 'border-t border-neutral-100', 'align-top']}>
-                  <td class="py-3 px-4 whitespace-nowrap">
-                    <a href={txgnnSiteUrl(c.iso2)} target="_blank" rel="noopener" class="font-medium text-[color:var(--color-ink)] hover:text-[color:var(--color-brand)] underline-offset-2 hover:underline">
-                      <span class="mr-1.5" aria-hidden="true">{flagOf[c.iso2] ?? ''}</span>{nameOf[c.iso2] ?? c.zh}
+    <section class="band wrap">
+      <div class="sec-h"><H t={`${countries.length} 國對照表`} /><p>依藥物報告頁數排序。數字為 {drugPagesDate} 統計、各站可收錄的藥物報告頁；空白代表資料裡沒有記錄。</p></div>
+      <div class="tbl nat" tabindex="0" role="region" aria-label="各國資料來源對照表，可左右捲動">
+        <table>
+          <thead><tr><th>國家與地區</th><th>主管機關</th><th>資料來源</th><th>資料日期</th><th>來源更新頻率</th><th class="num">藥物報告頁</th><th>語言</th><th>已知限制</th></tr></thead>
+          <tbody>
+              {rows.map((c) => (
+                <tr>
+                  <td>
+                    <a href={txgnnSiteUrl(c.iso2)} target="_blank" rel="noopener">
+                      <span aria-hidden="true">{flagOf[c.iso2] ?? ''}</span>{nameOf[c.iso2] ?? c.zh}
                     </a>
                   </td>
-                  <td class="py-3 px-4">{regName(c)}</td>
-                  <td class="py-3 px-4 text-[color:var(--color-ink-soft)]">
+                  <td>{regName(c)}</td>
+                  <td>
                     {c.dataset.url && !DEAD_SOURCE.has(c.iso2) ? (
-                      <a href={c.dataset.url} target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-[color:var(--color-brand)]">{c.dataset.name ?? c.dataset.url}</a>
+                      <a href={c.dataset.url} target="_blank" rel="noopener">{c.dataset.name ?? c.dataset.url}</a>
                     ) : (
                       <span>{c.dataset.name ?? ''}</span>
                     )}
-                    {c.dataset.license && <span class="block text-xs">授權：{c.dataset.license}</span>}
+                    {c.dataset.license && <span class="lic">授權：{c.dataset.license}</span>}
                   </td>
-                  <td class="py-3 px-4 whitespace-nowrap">{dataDate(c)}</td>
-                  <td class="py-3 px-4 whitespace-nowrap">{dataFreq(c)}</td>
-                  <td class="py-3 px-4 text-right tabular-nums font-bold">{nf(c.drug_pages)}</td>
-                  <td class="py-3 px-4">{langLabel(c.langs)}</td>
-                  <td class="py-3 px-4 text-[color:var(--color-ink-soft)]">{limits(c)}</td>
+                  <td>{dataDate(c)}</td>
+                  <td>{dataFreq(c)}</td>
+                  <td>{nf(c.drug_pages)}</td>
+                  <td>{langLabel(c.langs)}</td>
+                  <td>{limits(c)}</td>
                 </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 資料來源清單 -->
-    <section class="py-12 md:py-16">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <h2 class="text-2xl md:text-3xl font-bold">資料來源</h2>
-        <ul class="mt-5 space-y-4">
-          {SOURCES.map((s) => (
-            <li class="rounded-xl bg-white border border-neutral-200 p-4">
-              <p class="font-bold">{s.t}</p>
-              <p class="mt-1 text-sm text-[color:var(--color-ink-soft)]">{s.b}</p>
-              {s.url && <a href={s.url} target="_blank" rel="noopener" class="mt-1 inline-block break-all text-sm text-[color:var(--color-brand)] underline underline-offset-2">{s.l}</a>}
-            </li>
-          ))}
-        </ul>
-        <p class="mt-5 text-sm text-[color:var(--color-ink-soft)]">
-          藥提醒科技（yao.care）不是 TxGNN 模型的原作者，負責的是把模型接上各國藥證資料、建站、FHIR 與 SMART on FHIR 整合，以及收集證據。
-        </p>
+    <section class="band band-mist">
+      <div class="wrap split">
+        <H t="資料來源" />
+        <div>
+          <div class="rows">
+            {SOURCES.map((s) => <div><p class="k">{s.t}</p><div class="body"><p>{s.b}</p>{s.url && <a class="u" href={s.url} target="_blank" rel="noopener">{s.l}</a>}</div></div>)}
+          </div>
+          <p class="own">
+            藥提醒科技（yao.care）不是 TxGNN 模型的原作者，負責的是把模型接上各國藥證資料、建站、FHIR 與 SMART on FHIR 整合，以及收集證據。
+          </p>
+        </div>
       </div>
     </section>
 
@@ -315,24 +259,38 @@ const breadcrumb = {
       目前沒有自動產生的狀態檔，先不放；不要手寫全綠狀態。有狀態檔後再從檔案讀出並附產生日期。
     -->
 
-    <section class="py-12 md:py-16 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 *:max-w-4xl">
-        <div class="rounded-2xl border-l-4 border-[color:var(--color-brand)] bg-white p-6 md:p-8 shadow-sm">
-          <h2 class="text-xl md:text-2xl font-bold">醫療免責聲明</h2>
-          <p class="mt-3 text-base leading-relaxed">
+    <section class="band wrap split">
+      <H t="醫療免責聲明" />
+      <div class="measure">
+        <p>
             所有預測都是電腦模型算出來的研究參考，<strong>不是醫療建議</strong>。多數預測還沒有經過臨床試驗驗證，
             任何新用途都必須經過完整臨床試驗與主管機關核准。請不要依網站內容自行開始、停止或更換用藥，有疑問請與醫師或藥師討論。
             每個國家的站另附當地語言的免責聲明。
           </p>
-        </div>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/medical/txgnn/" class="btn-brand">回 TxGNN 老藥新用</a>
-          <a href="/medical/txgnn/#countries" class="inline-flex items-center gap-2 px-6 py-3 rounded-md font-medium border-2 border-neutral-300 text-[color:var(--color-ink)] hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition">看 {countries.length} 國站台</a>
-        </div>
+        <p class="links">
+          <a href="/medical/txgnn/" class="act"><span>回 TxGNN 老藥新用</span></a>
+          <a href="/medical/txgnn/#countries" class="go">看 {countries.length} 國站台</a>
+        </p>
       </div>
     </section>
 
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
+<style>
+  .in { margin-top: 1rem; }
+  .k { font-weight: 700; color: var(--color-text); }
+  .rows .k { color: var(--color-text); }
+  .u, .nat a { overflow-wrap: anywhere; }
+  .own { margin-top: 1.25rem; }
+  .links { margin-top: 1.5rem; }
+  .nat { scrollbar-gutter: stable; }
+  .nat table { min-width: 76rem; }
+  .nat td:first-child { white-space: nowrap; font-weight: 700; }
+  .nat td:nth-child(n + 4) { min-width: 6.5rem; }
+  .nat td:nth-child(8) { min-width: 14rem; }
+  .nat a:hover { color: var(--color-brand); }
+  .nat td:nth-child(3) a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .lic { display: block; color: var(--color-text-soft); }
+</style>

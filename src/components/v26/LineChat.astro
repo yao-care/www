@@ -1,0 +1,43 @@
+---
+// LINE 對話重排：內容取自站上既有的實際截圖，隱去姓名、院所、病歷號與藥名後用 HTML 重新排版，
+// 手機上字才夠大、也不會把截圖裡的個資帶上來。
+export type ChatMsg = {
+  mine?: boolean;
+  time?: string;
+  text?: string;
+  card?: { img?: string; alt?: string; title: string; sub?: string; actions?: readonly string[] };
+};
+interface Props { messages: readonly ChatMsg[]; label: string; eager?: boolean; class?: string }
+const { messages, label, eager = false, class: cls = '' } = Astro.props;
+---
+<ol class:list={['chat', cls]} aria-label={label}>
+  {messages.map((m) => (
+    <li class:list={['row', m.mine && 'mine']}>
+      {m.text && <p class="b">{m.text}</p>}
+      {m.card && (
+        <div class="card">
+          {m.card.img && <img src={m.card.img} alt={m.card.alt ?? ''} width="618" height="405" loading={eager ? 'eager' : 'lazy'} />}
+          <p class="t">{m.card.title}</p>
+          {m.card.sub && <p class="s">{m.card.sub}</p>}
+          {m.card.actions && <ul>{m.card.actions.map((a) => <li>{a}</li>)}</ul>}
+        </div>
+      )}
+      {m.time && <time>{m.time}</time>}
+    </li>
+  ))}
+</ol>
+<style>
+  .chat { background: var(--color-chat); color: var(--color-text); padding: 1.25rem 0.9rem; display: grid; gap: 0.8rem; font-size: var(--text-xs); line-height: 1.55; align-content: start; }
+  .row { display: flex; align-items: flex-end; gap: 0.4rem; }
+  .mine { flex-direction: row-reverse; }
+  .b { max-width: 15.5rem; padding: 0.6rem 0.95rem; background: var(--color-paper); border-radius: 1.15rem; border-top-left-radius: 0.3rem; }
+  .mine .b { background: var(--color-chat-mine); border-top-left-radius: 1.15rem; border-top-right-radius: 0.3rem; }
+  .card { width: 14rem; background: var(--color-paper); border-radius: 0.9rem; overflow: hidden; }
+  .card img { display: block; width: 100%; height: auto; }
+  .t { padding: 0.8rem 1rem 0; font-weight: 700; }
+  .s { padding: 0.1rem 1rem 0; color: var(--color-text-soft); }
+  .card > p:last-child { padding-bottom: 0.8rem; }
+  .card ul { margin-top: 0.8rem; border-top: 1px solid var(--color-rule); padding-block: 0.35rem; }
+  .card ul li { text-align: center; padding: 0.45rem 0.75rem; color: var(--color-chat-action); font-weight: 600; }
+  time { flex: none; font-variant-numeric: tabular-nums; }
+</style>

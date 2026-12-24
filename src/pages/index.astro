@@ -1,279 +1,414 @@
 ---
+import H from '../components/v26/H.astro';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
-import ProductCard from '../components/products/ProductCard.astro';
-import ContactCTA from '../components/ContactCTA.astro';
-import ContactMap from '../components/ContactMap.astro';
+import LineChat, { type ChatMsg } from '../components/v26/LineChat.astro';
+import ContactBlock from '../components/v26/ContactBlock.astro';
 import FooterLinks from '../components/FooterLinks.astro';
-import CareTag from '../components/CareTag.astro';
-import HighlightNews from '../components/news/HighlightNews.astro';
-import { CATEGORIES, CATEGORY_BY_SLUG, productsByCategory, PRODUCT_BY_SLUG } from '../products.config';
+import { REMINDER } from '../components/v26/chats';
+import { CATEGORIES, CATEGORY_BY_SLUG, productsByCategory, PRODUCT_BY_SLUG, type Product } from '../products.config';
+import { ORG_AWARDS, ORG_PATENT } from '../seo.config';
+import { SHOW_HIGHLIGHT } from '../news.config';
 
-const medicalProducts = productsByCategory('medical');
-const aiProducts = productsByCategory('ai');
-const careProducts = productsByCategory('care');
-const marketingCategory = CATEGORY_BY_SLUG.marketing;
-const medicalCategory = CATEGORY_BY_SLUG.medical;
-const aiCategory = CATEGORY_BY_SLUG.ai;
-const careCategory = CATEGORY_BY_SLUG.care;
-const geri = PRODUCT_BY_SLUG.geri; // 高齡友善 section 交叉預覽
-const ods = PRODUCT_BY_SLUG.ods;
+const { yaocare, geri, func, pedi, ods, huatuo } = PRODUCT_BY_SLUG;
+const marketing = CATEGORY_BY_SLUG.marketing;
+const HOME = '/assets/images/home/';
+const short = (p: Product) => p.title.replace(/ (成人功能健康評估|高齡周全性評估|兒童發展評估|老藥新用|代謝症候群個案管理|稽核 \/ 評鑑 AI 系統|創新方法 AI 知識庫|醫療 AI 合規守門)$/, '');
+const url = (p: Product) => `${CATEGORY_BY_SLUG[p.category].href}${p.slug}/`;
+
+// 一次提醒拆成三步：收到、看藥、回報
+const steps: { t: string; d: string; m: ChatMsg[] }[] = [
+  { t: '收到提醒', d: '時間到了，LINE 說這次要吃幾種。', m: [REMINDER[0]] },
+  { t: '看藥品外觀', d: '照著照片對手上的藥。', m: [{ card: { ...REMINDER[1].card!, actions: undefined } }] },
+  { t: '按一下回報', d: '吃了沒，藥師那邊看得到。', m: [{ card: { ...REMINDER[3].card!, img: undefined } }, REMINDER[4], REMINDER[5]] },
+];
+
+const checks = [
+  { p: geri, who: '長輩', q: '走路、起身有沒有困難，按「有」或「沒有」', img: 'geri-walk.webp', h: 935, alt: 'Smart Geri 自我檢視畫面，題目問走平路或起身時是否感到困難', body: '公眾自我檢視每題都能用語音唸出來；專業版先用臨床衰弱量表 CFS 分級（1 到 9 級）。' },
+  { p: func, who: '成人', q: '睡眠、食慾、步行，10 到 15 分鐘答完', img: 'func-question.webp', h: 1167, alt: 'Smart Func 評估畫面，題目是過去一週整體睡得好嗎', body: '看活力、行動、認知、心理、感官五項功能，結果分紅黃綠。' },
+  { p: pedi, who: '2 個月到 6 歲', q: '孩子能雙腳跳嗎？依年齡換題', img: 'pedi-question.webp', h: 928, alt: 'Smart Pedi 評估畫面，粗動作第一題是孩子能雙腳跳嗎', body: '七個年齡帶，六個發展領域，另有圖卡和繪圖等互動測驗。' },
+];
+
+const groups = [
+  { c: CATEGORY_BY_SLUG.medical, items: productsByCategory('medical'), lead: '以病人為中心：用藥提醒、診斷推理、全齡評估。對齊 ATC、SMART on FHIR、TWCM 等國際標準，跟既有醫療系統接得上。', all: '瀏覽智慧醫療全部', cls: 'g-med', img: 'dir-geri.webp', w: 960, h: 1274, alt: 'Smart Geri 專業版的譫妄觀察題，由操作者觀察受測者的警醒程度' },
+  { c: CATEGORY_BY_SLUG.ai, items: productsByCategory('ai'), lead: '把老手才會的判斷寫成 AI 系統：跑完看得到結果，出錯查得出是哪一步。情報、合規、創新方法三條線都在跑。', all: '瀏覽 AI 系統全部', cls: 'g-ai', img: 'dir-goalkeeper.webp', w: 1100, h: 724, alt: 'goalkeeper 的揭露與來源標註兩道檢查，各列出依據的法規條文' },
+  { c: CATEGORY_BY_SLUG.care, items: [...productsByCategory('care'), geri], lead: '長者走過鏡頭就完成報到，據點不必再排隊簽名；衰弱的徵兆用周全性評估提早篩出來。臉部資料留在裝置裡，不上雲端。', all: '瀏覽高齡友善全部', cls: 'g-care', img: 'dir-sign.webp', w: 1000, h: 673, alt: '無接觸報到的語音播報設定，認出長者時說歡迎光臨' },
+];
+const marketingSteps = ['策略診斷', '內容製作', '醫友操盤', '廣告投放', '法規合規'];
+
+const lookups = [
+  ['/glossary/llm/', '大型語言模型 LLM'], ['/glossary/ai-agent/', 'AI Agent'], ['/glossary/rag/', 'RAG 檢索增強生成'],
+  ['/glossary/smart-on-fhir/', 'SMART on FHIR'], ['/guides/fhir-connectathon/', 'FHIR 聯測要準備什麼'], ['/glossary/asq3/', 'ASQ-3'],
+  ['/guides/child-development-delay/', '2 歲還不太會說話'], ['/guides/asq3-scoring-guide/', 'ASQ-3 怎麼計分'],
+  ['/topics/healthcare-marketing-compliance/', '醫療廣告法規'],
+];
+
+const news = (await getCollection('news', ({ data }) => data.highlight === true))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, SHOW_HIGHLIGHT)
+  .map((e) => ({ href: `/news/${e.data.target}/${e.id.replace(/\.json$/, '').split('/').pop()}/`, d: e.data }));
 ---
 <BaseLayout>
   <Nav />
-  <main>
-    <!-- Hero — company-level intro -->
-    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-gradient-to-b from-orange-50/40 to-white">
-      <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-200/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
-      <div class="absolute top-40 right-0 w-96 h-96 rounded-full bg-orange-100/60 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 relative">
-        <img
-          src="/assets/images/logo.svg"
-          alt="yao.care"
-          class="h-12 w-auto mb-6"
-          width="200" height="48"
-        />
-        <h1 class="text-4xl md:text-6xl font-bold leading-tight max-w-4xl">
-          <span class="text-neutral-700">yao.care</span>
-          <span class="block mt-2">用 AI 接手專業領域的<span class="text-[color:var(--color-brand)]">硬問題</span></span>
-        </h1>
-        <p class="mt-7 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          藥提醒每天在 LINE 上提醒人按時吃藥，AI 華佗的每一步辨證都追得到規則與證據，
-          Smart Geri 幫長輩篩衰弱，情報系統半夜自己跑完 500 家公司。四條業務線，做的都是上線之後還會繼續運轉的東西。
-        </p>
-
-        <!-- category anchors -->
-        <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 max-w-5xl">
-          {CATEGORIES.map((c) => (
-            <a
-              href={c.href}
-              class="group rounded-xl bg-white/80 backdrop-blur border border-neutral-200 hover:border-[color:var(--color-brand)] hover:bg-white px-4 py-3 md:px-5 md:py-4 shadow-sm hover:shadow-md transition-all"
-            >
-              <div class="flex items-baseline gap-2 mb-1.5">
-                <span class="text-lg md:text-xl font-bold leading-none text-[color:var(--color-brand)]">{c.caretag.yao}</span>
-                <span class="text-lg md:text-xl font-bold leading-none text-[color:var(--color-ink)]">・{c.caretag.word}</span>
-                <span class="text-[10px] md:text-xs font-medium text-[color:var(--color-ink-soft)] tracking-wide">(care)</span>
-              </div>
-              <div class="text-xs font-medium tracking-widest uppercase text-[color:var(--color-brand)]/80">
-                {c.kicker}
-              </div>
-              <div class="text-base md:text-lg font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors mt-0.5">
-                {c.label}
-              </div>
-            </a>
-          ))}
-        </div>
+  <main class="v26">
+    <!-- 開頭：公司做什麼，加三個真的在跑的畫面 -->
+    <section class="hero wrap">
+      <h1><span>yao.care</span> 用 AI 接手專業領域的硬問題</h1>
+      <div class="stage">
+        <figure class="s-main">
+          <img class="shot" src={`${HOME}geri-question.webp`} alt="Smart Geri 自我檢視，問過去一年內是否曾經跌倒，按鈕有「沒有」和「有」" width="760" height="935" fetchpriority="high" />
+          <figcaption><b>Smart Geri</b>長輩衰弱自評</figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src={`${HOME}ods-check.webp`} alt="ODS 公文 AI 的函稿，下方顯示格式檢核 24/24 通過" width="776" height="650" />
+          <figcaption><b>ODS</b>公文格式檢核</figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src={`${HOME}huatuo-crop.webp`} alt="AI 華佗開始問診的畫面，列出望、聞、問、切四項" width="776" height="650" />
+          <figcaption><b>AI 華佗</b>中醫問診</figcaption>
+        </figure>
       </div>
+      <p class="lead">
+        藥提醒每天在 LINE 上提醒人按時吃藥，AI 華佗的每一步辨證都追得到規則與證據，
+        Smart Geri 幫長輩篩衰弱，情報系統半夜自己跑完 500 家公司。四條業務線，做的都是上線之後還會繼續運轉的東西。
+      </p>
+      <ul class="lines">
+        {CATEGORIES.map((c) => (
+          <li><a href={c.href}><b>{c.label}</b><span><i>{c.caretag.yao}</i>・{c.caretag.word}</span></a></li>
+        ))}
+      </ul>
     </section>
 
-    <!-- 信任條：獎項與專利 -->
-    <section class="border-y border-neutral-200 bg-neutral-50/60">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 py-5 md:py-6">
-        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:gap-x-10 text-sm text-[color:var(--color-ink-soft)]">
-          {[
-            '衛福部醫療科技展肯定',
-            'SNQ 國家品質標章',
-            '高血脂照護競賽金牌',
-            '發明專利 TW202202123A',
-          ].map((label) => (
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-              <span class="font-medium text-[color:var(--color-ink)]">{label}</span>
+    <!-- 藥提醒 -->
+    <section class="band band-mist med">
+      <div class="wrap med-g">
+        <div class="med-t">
+          <H t="藥提醒" />
+          <p class="h-sub">{yaocare.tagline}</p>
+          <p class="soft">病人用原本就有的通訊軟體，不用裝 App。時間到了收到提醒和藥品外觀照片，按一下回報吃了沒。處方由健保與醫院資訊系統帶入，藥師不必重打。</p>
+          <p class="links"><a class="go" href={url(yaocare)}>看藥提醒怎麼運作</a><a class="bubble" href={yaocare.cta.href} target="_blank" rel="noopener">加入 LINE 體驗</a></p>
+        </div>
+        <ol class="steps3">
+          {steps.map((st) => (
+            <li>
+              <p><b>{st.t}</b>{st.d}</p>
+              <LineChat messages={st.m} label={st.t} />
             </li>
           ))}
-        </ul>
+        </ol>
+        <p class="note med-n">對話依實際 LINE 訊息重新排版，已隱去姓名、院所與藥名。</p>
       </div>
     </section>
 
-    <!-- 智慧醫療 -->
-    <section class="py-16 md:py-24">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-          <div>
-            <CareTag caretag={medicalCategory.caretag} size="md" class="mb-3" />
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-              Smart Healthcare
-            </p>
-            <h2 class="mt-2 text-3xl md:text-4xl font-bold">智慧醫療</h2>
-            <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-2xl leading-relaxed">
-              以病人為中心：用藥提醒、診斷推理、全齡評估。對齊 ATC、SMART on FHIR、TWCM 等國際標準，跟既有醫療系統接得上。
-            </p>
+    <!-- 三套自評 -->
+    <section class="band wrap">
+      <div class="chk-h">
+        <H t="三套免費自評，打開網頁就能做" />
+        <p class="soft">免登入，運算在瀏覽器裡完成，資料留在自己的裝置。這些是自我檢視與篩檢，不是診斷；結果會建議要不要找醫療人員進一步評估。</p>
+      </div>
+      <div class="chk">
+        {checks.map((c, i) => (
+          <div class={`it c${i}`}>
+            <img class="shot" src={HOME + c.img} alt={c.alt} width="760" height={c.h} loading="lazy" />
+            <div>
+              <p class="who">{c.who}</p>
+              <h3 class="h-sub"><a href={url(c.p)}>{c.p.title.replace(/ [^ ]+$/, '')} <span class="nb">{c.p.title.split(' ').pop()}</span></a></h3>
+              <p class="q">{c.q}</p>
+              <p class="soft small">{c.body}</p>
+              <a class="go" href={c.p.cta.href} target="_blank" rel="noopener">{c.p.cta.label}</a>
+            </div>
           </div>
-          <a href="/medical/" class="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline whitespace-nowrap">
-            瀏覽智慧醫療全部
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
-        <div class="grid md:grid-cols-3 gap-5 md:gap-6">
-          {medicalProducts.map((p) => <ProductCard product={p} variant="preview" />)}
-        </div>
+        ))}
       </div>
     </section>
 
-    <!-- AI 系統 -->
-    <section class="py-16 md:py-24 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-          <div>
-            <CareTag caretag={aiCategory.caretag} size="md" class="mb-3" />
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-              AI Systems
-            </p>
-            <h2 class="mt-2 text-3xl md:text-4xl font-bold">AI 系統</h2>
-            <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-2xl leading-relaxed">
-              把老手才會的判斷寫成 AI 系統：跑完看得到結果，出錯查得出是哪一步。情報、合規、創新方法三條線都在跑。
-            </p>
-          </div>
-          <a href="/ai/" class="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline whitespace-nowrap">
-            瀏覽 AI 系統全部
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
-        <div class="grid md:grid-cols-3 gap-5 md:gap-6">
-          {aiProducts.map((p) => <ProductCard product={p} variant="preview" />)}
-        </div>
-        <div class="mt-8 rounded-2xl border border-orange-200 bg-orange-50/60 px-5 py-4 md:px-6 md:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <p class="text-sm md:text-base text-[color:var(--color-ink)] leading-relaxed">
-            正在找公文範例或格式檢核？先到 <strong>{ods.title}</strong> 看案例，再依身分進入申請或自助註冊流程。
+    <!-- ODS 公文 AI -->
+    <section class="band band-mist ods">
+      <div class="wrap ods-g">
+        <picture class="ods-img">
+          <source media="(min-width: 48rem)" srcset={`${HOME}ods-draft.webp`} width="1500" height="1793" />
+          <img class="shot" src={`${HOME}ods-draft-m.webp`} alt="補助經費核銷的函稿範例，有主旨、說明和金額大寫" width="776" height="736" loading="lazy" />
+        </picture>
+        <div class="ods-t">
+          <H t="ODS 公文 AI" />
+          <p class="h-sub">{ods.tagline}</p>
+          <p class="soft">畫面是補助經費核銷的範例。填好事由產生函稿，系統逐條檢查格式，沒過的會指出是哪一條，過了就能下載 Word。機關可以申請試用，小型單位可自助註冊。</p>
+          <p class="soft">正在找公文範例或格式檢核？先到 ODS 公文 AI 看案例，再依身分進入申請或自助註冊流程。</p>
+          <p class="links">
+            <a class="act" href={ods.cta.href} data-cta={ods.cta.content} target="_blank" rel="noopener"><span>立即前往 ODS</span></a>
+            <a class="go" href={url(ods)}>產品說明</a>
           </p>
-          <a
-            href={ods.cta.href}
-            data-cta={ods.cta.content}
-            target="_blank"
-            rel="noopener"
-            class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[color:var(--color-brand)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-          >
-            立即前往 ODS
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </a>
         </div>
       </div>
     </section>
 
-    <!-- 高齡友善 -->
-    <section class="py-16 md:py-24">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-          <div>
-            <CareTag caretag={careCategory.caretag} size="md" class="mb-3" />
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-              Age-Friendly Care
-            </p>
-            <h2 class="mt-2 text-3xl md:text-4xl font-bold">高齡友善</h2>
-            <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-2xl leading-relaxed">
-              長者走過鏡頭就完成報到，據點不必再排隊簽名；衰弱的徵兆用周全性評估提早篩出來。臉部資料留在裝置裡，不上雲端。
-            </p>
+    <!-- AI 華佗 -->
+    <section class="band wrap hua">
+      <H t="AI 華佗" />
+      <p class="h-sub">{huatuo.tagline}</p>
+      <div class="mix" role="img" aria-label="辨證權重：規則占六成，語言模型占四成">
+        <p><b>規則 128 條</b><span>權重 0.6</span></p>
+        <p><b>語言模型</b><span>權重 0.4</span></p>
+      </div>
+      <img class="hua-a shot" src={`${HOME}huatuo-ask.webp`} alt="AI 華佗新增問診視窗，主訴可填可不填，例如頭痛三天、失眠、胃脹氣" width="692" height="416" loading="lazy" />
+      <div class="hua-t">
+        <p class="soft">從主訴開始問，照望、聞、問、切收集資料，再由規則和語言模型一起辨證，結論附上推理路徑。中醫師有自己的工作站可以逐條檢視。</p>
+        <p class="soft">系統提供健康參考與決策支援，診斷和處方由合格中醫師負責。</p>
+        <a class="go" href={url(huatuo)}>看辨證怎麼追溯</a>
+      </div>
+    </section>
+
+    <!-- 全部系統，依分類 -->
+    <section class="wrap dir" id="systems">
+      {groups.map((g) => (
+        <details class={`grp ${g.cls}`}>
+          <summary>
+            <img src={HOME + g.img} alt={g.alt} width={g.w} height={g.h} loading="lazy" />
+            <H t={g.c.label} />
+            <span class="names">{g.items.map((p) => short(p)).join('、')}</span>
+          </summary>
+          <div class="g">
+            <p class="soft">{g.lead}</p>
+            <ul>
+              {g.items.map((p) => (
+                <li><a href={url(p)}><h3>{p.title}</h3><span>{p.tagline}</span></a></li>
+              ))}
+            </ul>
+            <a class="go" href={g.c.href}>{g.all}</a>
           </div>
-          <a href="/care/" class="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline whitespace-nowrap">
-            瀏覽高齡友善全部
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
+        </details>
+      ))}
+      <details class="grp g-mkt">
+        <summary>
+          <img src={`${HOME}dir-ads.webp`} alt="數位行銷頁的廣告組成本排名表" width="1200" height="575" loading="lazy" />
+          <H t={marketing.label} />
+          <span class="names">{marketingSteps.join('、')}</span>
+        </summary>
+        <div class="g">
+          <p class="soft">{marketing.tagline}。{marketing.description}</p>
+          <p class="steps">{marketingSteps.map((s) => <span>{s}</span>)}</p>
+          <a class="go" href="/marketing/">了解整合行銷服務</a>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-          {careProducts.map((p) => <ProductCard product={p} variant="preview" />)}
-          <ProductCard product={geri} variant="preview" />
+      </details>
+    </section>
+
+    <!-- 獎項與專利 -->
+    <section class="band band-mist">
+      <div class="wrap hon">
+        <figure>
+          <img src={`${HOME}snq.webp`} alt="SNQ 國家品質標章授證典禮，三人手持證書合影" width="720" height="720" loading="lazy" />
+          <figcaption class="note">SNQ 國家品質標章授證典禮</figcaption>
+        </figure>
+        <div>
+          <H t="獎項與專利" />
+          <ul>
+            {ORG_AWARDS.map((a) => <li>{a}</li>)}
+            <li>發明專利「{ORG_PATENT.name}」{ORG_PATENT.number}</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- 數位行銷 -->
-    <section class="py-16 md:py-24 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
-          <div>
-            <CareTag caretag={marketingCategory.caretag} size="md" class="mb-3" />
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-              Digital Marketing
-            </p>
-            <h2 class="mt-2 text-3xl md:text-4xl font-bold">數位行銷</h2>
-            <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-2xl leading-relaxed">
-              {marketingCategory.tagline}。{marketingCategory.description}
-            </p>
-          </div>
-          <a href="/marketing/" class="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)] hover:underline whitespace-nowrap">
-            了解整合行銷服務
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
+    <!-- 知識庫與議題 -->
+    <section class="band wrap know">
+      <div>
+        <H t="知識庫" />
+        <p class="soft">把常見的醫療 AI 名詞與情境問題講清楚，隨時可查。</p>
+        <h3 class="h-sub"><a class="go" href="/glossary/">名詞解釋</a></h3>
+        <p class="soft">SMART on FHIR、ATC 藥品碼、CFS、ASQ-3、內在能力、生成式 AI 指引，這些名詞一則一則講清楚。</p>
+        <h3 class="h-sub"><a class="go" href="/guides/">情境指南</a></h3>
+        <p class="soft">標題就是你會打進搜尋框的那句話。先給直接可用的答案，最後才提我們哪個服務幫得上忙。</p>
+      </div>
+      <div>
+        <h3 class="h-sub">常被查的名詞與指南</h3>
+        <p class="look">{lookups.map(([href, t]) => <a href={href}>{t}</a>)}</p>
+      </div>
+    </section>
 
-        <!-- 5 環閉環 preview -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-          {[
-            { kicker: 'Strategy', title: '策略診斷' },
-            { kicker: 'Content', title: '內容製作' },
-            { kicker: 'KOL', title: '醫友操盤' },
-            { kicker: 'Ads', title: '廣告投放' },
-            { kicker: 'Compliance', title: '法規合規' },
-          ].map((s, i) => (
-            <a href="/marketing/" class="group rounded-xl border border-neutral-200 bg-white hover:border-[color:var(--color-brand)] p-4 md:p-5 transition-colors">
-              <div class="flex items-baseline gap-2 mb-2">
-                <span class="text-xl font-bold text-[color:var(--color-brand)] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <span class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)]">{s.kicker}</span>
-              </div>
-              <h3 class="font-bold text-sm text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">
-                {s.title}
-              </h3>
-            </a>
+    {news.length > 0 && (
+      <section class="wrap iss">
+        <H t="議題追蹤精選" />
+        <p class="soft">蒐集公開新聞並對照本團隊的設計觀點。每天追蹤到的新議題，收在各<a href="/topics/">主題頁</a>的「近期動態」。</p>
+        <ol>
+          {news.map((n) => (
+            <li>
+              <time datetime={n.d.publishedAt.toISOString().slice(0, 10)}>{n.d.publishedAt.toLocaleDateString('zh-TW')}</time>
+              <h3><a href={n.href}>{n.d.titleZh ?? n.d.title}</a></h3>
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
+        </ol>
+        <a class="go" href="/news/">全部封存文章</a>
+      </section>
+    )}
 
-    <!-- 知識庫入口：名詞解釋 + 情境指南（目前僅頁尾可見，補一個首頁顯眼入口） -->
-    <section class="py-16 md:py-24">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="mb-10">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-            Knowledge Base
-          </p>
-          <h2 class="mt-2 text-3xl md:text-4xl font-bold">知識庫</h2>
-          <p class="mt-3 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-2xl leading-relaxed">
-            把常見的醫療 AI 名詞與情境問題講清楚，隨時可查。
-          </p>
-        </div>
-        <div class="grid sm:grid-cols-2 gap-5 md:gap-6">
-          <a href="/glossary/" class="group rounded-xl border border-neutral-200 bg-white hover:border-[color:var(--color-brand)] hover:shadow-md p-6 md:p-8 transition-all">
-            <h3 class="text-xl font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">名詞解釋</h3>
-            <p class="mt-2 text-sm md:text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-              SMART on FHIR、ATC 藥品碼、CFS、ASQ-3、內在能力、生成式 AI 指引，這些名詞一則一則講清楚。
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)]">
-              瀏覽名詞解釋
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </span>
-          </a>
-          <a href="/guides/" class="group rounded-xl border border-neutral-200 bg-white hover:border-[color:var(--color-brand)] hover:shadow-md p-6 md:p-8 transition-all">
-            <h3 class="text-xl font-bold text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">情境指南</h3>
-            <p class="mt-2 text-sm md:text-base text-[color:var(--color-ink-soft)] leading-relaxed">
-              標題就是你會打進搜尋框的那句話。先給直接可用的答案，最後才提我們哪個服務幫得上忙。
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--color-brand)]">
-              瀏覽情境指南
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </span>
-          </a>
-        </div>
-        <div class="mt-8">
-          <p class="text-sm font-medium text-[color:var(--color-ink)] mb-3">常被查的名詞與指南</p>
-          <div class="flex flex-wrap gap-2">
-          <a href="/glossary/llm/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">大型語言模型 LLM</a>
-          <a href="/glossary/ai-agent/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">AI Agent</a>
-          <a href="/glossary/rag/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">RAG 檢索增強生成</a>
-          <a href="/glossary/smart-on-fhir/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">SMART on FHIR</a>
-          <a href="/guides/fhir-connectathon/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">FHIR 聯測要準備什麼</a>
-          <a href="/glossary/asq3/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">ASQ-3</a>
-          <a href="/guides/child-development-delay/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">2 歲還不太會說話</a>
-          <a href="/guides/asq3-scoring-guide/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">ASQ-3 怎麼計分</a>
-          <a href="/topics/healthcare-marketing-compliance/" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">醫療廣告法規</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <HighlightNews />
-    <ContactCTA />
-    <ContactMap />
+    <ContactBlock />
   </main>
   <FooterLinks />
 </BaseLayout>
+
+<style>
+  /* 開頭 */
+  .hero { padding-top: 6.25rem; }
+  h1 { font-size: var(--text-display); line-height: var(--text-display--line-height); font-weight: 800; letter-spacing: -0.025em; }
+  h1 span { display: block; font-size: var(--text-base); letter-spacing: 0; line-height: 1.6; color: var(--color-brand); }
+  .stage { margin-top: 1.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+  .s-main { grid-column: 1 / -1; }
+  .stage figcaption { padding-top: 0.5rem; line-height: 1.45; color: var(--color-text-soft); }
+  .stage figcaption b { margin-right: 0.5em; color: var(--color-text); }
+  .lead { margin-top: 2rem; font-size: var(--text-xs); }
+  .lines { margin-block: 2rem 3.5rem; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--color-text); }
+  .lines a { display: block; padding: 0.9rem 0; border-bottom: 1px solid var(--color-rule); }
+  .lines b { display: block; font-size: var(--text-sm); line-height: 1.4; }
+  .lines i { font-style: normal; font-weight: 700; color: var(--color-brand); }
+  .lines a:hover b { color: var(--color-brand); }
+
+  /* 藥提醒 */
+  .med-t > * + * { margin-top: 1rem; }
+  /* 三步共用一條對話底色，手機往下讀、電腦往右讀 */
+  .steps3 { margin: 2rem -1.25rem 0; background: var(--color-chat); padding: 1.5rem 1.25rem; display: grid; gap: 1.5rem; }
+  .steps3 li > p { line-height: 1.5; }
+  .steps3 li b { display: block; font-size: var(--text-sm); }
+  .steps3 :global(.chat) { padding: 0.75rem 0 0; background: none; }
+  .med-n { margin-top: 0.75rem; }
+
+  /* 三套自評 */
+  .chk-h > p { margin-top: 1rem; }
+  .chk { margin-top: 2.5rem; display: grid; gap: 3rem; }
+  .chk .it { display: grid; gap: 1.25rem; }
+  .who { font-weight: 700; color: var(--color-brand); }
+  .chk h3 a:hover { color: var(--color-brand); }
+  .nb { display: inline-block; }
+  .q { font-weight: 600; margin-top: 0.4rem; }
+  .c1, .c2 { grid-template-columns: 9.25rem 1fr; }
+  .c1 .shot, .c2 .shot { align-self: start; }
+  .c1 .q, .c2 .q { display: none; }
+
+  /* 公文 */
+  .ods { overflow: hidden; }
+  .ods-g { display: grid; gap: 2.25rem; }
+  .ods-t { order: -1; }
+  .ods-t > * + * { margin-top: 1rem; }
+  .ods-t .links { margin-top: 1.5rem; }
+
+  /* 華佗 */
+  .hua > .h-sub { margin-top: 1rem; }
+  .mix { display: flex; margin-top: 1.75rem; }
+  .mix p { flex: 6; padding: 0.8rem 1rem; background: var(--color-text); color: var(--color-paper); }
+  .mix p + p { flex: 4; background: var(--color-paper); color: var(--color-text); box-shadow: inset 0 0 0 2px var(--color-text); }
+  .mix b, .mix span { display: block; line-height: 1.5; }
+  .hua-a { margin-top: 1.5rem; }
+  .hua-t { margin-top: 1.5rem; }
+  .hua-t > * + * { margin-top: 1rem; }
+
+  /* 分類：手機一列一類、點開才展開；電腦全部攤開，圖的位置和大小每組不同 */
+  .dir { border-bottom: 2px solid var(--color-text); }
+  .grp { border-top: 2px solid var(--color-text); }
+  .grp summary { position: relative; display: flex; flex-direction: column; gap: 0.3rem; padding: 1.25rem 2.5rem 1.25rem 0; cursor: pointer; }
+  .grp summary img { display: none; order: 3; width: calc(100% + 2.5rem); max-width: 30rem; height: auto; margin-top: 0.75rem; border: 1px solid var(--color-rule); }
+  .grp[open] summary img { display: block; }
+  .grp summary::after { content: "+"; position: absolute; right: 0; top: 1rem; width: 2rem; text-align: center; font-size: var(--text-xl); line-height: 1.2; color: var(--color-brand); }
+  .grp[open] summary::after { content: "−"; }
+  .names { color: var(--color-text-soft); line-height: 1.5; }
+  .g { padding-bottom: 1.75rem; }
+  .grp ul { margin-block: 1rem 0.5rem; }
+  .grp li a { display: block; padding: 0.9rem 0; border-top: 1px solid var(--color-rule); }
+  .grp li h3 { font-weight: 700; font-size: var(--text-sm); line-height: 1.45; }
+  .grp li span { display: block; line-height: 1.55; color: var(--color-text-soft); }
+  .grp li a:hover h3 { color: var(--color-brand); }
+  .steps { margin-block: 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-weight: 700; font-size: var(--text-sm); }
+
+  /* 獎項 */
+  .hon { display: grid; gap: 2rem; }
+  .hon img { display: block; width: 100%; height: auto; }
+  .hon figcaption { padding-top: 0.6rem; }
+  .hon ul { margin-top: 1rem; }
+  .hon li { padding-block: 0.9rem; border-top: 1px solid var(--color-rule); font-weight: 600; line-height: 1.6; }
+
+  /* 知識庫 */
+  .know { display: grid; gap: 2.5rem; padding-bottom: 3rem; }
+  .know h2 + p { margin-top: 0.75rem; }
+  .know h3 { margin-top: 1.25rem; }
+  .look { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .look a { display: inline-flex; align-items: center; min-height: 2.9rem; text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .look a:hover { text-decoration-color: var(--color-brand); }
+
+  .iss { padding-block: 1rem 4rem; }
+  .iss > p { margin-top: 0.75rem; }
+  .iss p a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+  .iss ol { margin-block: 1.25rem 0.75rem; border-bottom: 1px solid var(--color-rule); }
+  .iss li { padding-block: 0.9rem; border-top: 1px solid var(--color-rule); line-height: 1.55; }
+  .iss time { display: block; color: var(--color-text-soft); font-variant-numeric: tabular-nums; }
+  .iss li a { font-weight: 600; }
+  .iss li a:hover { color: var(--color-brand); }
+
+  @media (min-width: 48rem) {
+    .hero { padding-top: 7.5rem; }
+    .stage { grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.25rem 1.75rem; }
+    .s-main { grid-column: 1; grid-row: 1 / span 2; }
+    .lines { grid-template-columns: repeat(4, 1fr); column-gap: 1.5rem; }
+    .lines a { border: 0; }
+    .med-t { max-width: 44rem; }
+    .steps3 { margin-inline: 0; padding: 2rem; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+    .steps3 :global(.card) { width: 100%; max-width: 16.5rem; }
+    .steps3 :global(.b) { max-width: min(100%, 15.5rem); }
+    .chk { grid-template-columns: 1.15fr 1fr 1fr; gap: 2rem; align-items: end; }
+    .chk .it { grid-template-columns: 1fr; align-self: start; }
+    .c1 { margin-top: 4rem; }
+    .c2 { margin-top: 8rem; }
+    .c1 .shot, .c2 .shot { max-height: none; height: auto; }
+    .c1 .q, .c2 .q { display: block; }
+    .hon { grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; }
+    .know { grid-template-columns: 1.1fr 1fr; gap: 4rem; }
+    .hua { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .hua > .h-title, .hua > .h-sub, .hua > .mix { grid-column: 1 / -1; }
+    .ods-g { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 3rem; }
+    .ods-t { order: 0; }
+  }
+
+  @media (min-width: 64rem) {
+    .hero { display: grid; grid-template-columns: 1fr min(41rem, 54vw); column-gap: 3rem; padding-top: 8.5rem; align-content: start; grid-template-rows: auto 1fr auto; }
+    h1 { font-size: clamp(3.25rem, 4.6vw, 4.5rem); }
+    .stage { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+    .lead { align-self: end; margin: 2rem 0 0; max-width: 32rem; }
+    .lines { grid-column: 1 / -1; margin-block: 4rem 5rem; }
+    .lines a { padding-block: 1.25rem; }
+    .lines b { font-size: var(--text-base); }
+    .med-g { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5rem; align-items: end; }
+    .med-t { display: contents; }
+    .med-t > * + * { margin-top: 0; }
+    .med-t h2, .med-t .h-sub { grid-column: 1; }
+    .med-t .h-sub { margin-top: 0.75rem; }
+    .med-t .soft { grid-column: 2; grid-row: 1 / span 2; }
+    .med-t .links { grid-column: 2; grid-row: 3; margin-top: 1rem; }
+    .steps3, .med-n { grid-column: 1 / -1; }
+    .steps3 { margin-top: 2.5rem; padding: 2.5rem 3rem 3rem; gap: 4rem; }
+    .chk-h { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; }
+    .chk-h > p { margin: 0; }
+    .chk { margin-top: 4rem; gap: 4.5rem; }
+    .ods-g { grid-template-columns: 33rem 1fr; gap: 6rem; }
+    .hua { column-gap: 6rem; align-items: center; }
+    .dir { border-bottom: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 5rem; }
+    .grp { padding-block: 3.5rem; }
+    .grp::details-content { content-visibility: visible; display: block; height: auto; }
+    .grp summary { display: block; padding: 0; pointer-events: none; }
+    .grp summary::after, .grp[open] summary::after { content: none; }
+    .grp summary img { display: block; width: 100%; max-width: none; margin: 0; }
+    .names { display: none; }
+    .g { padding: 0; font-size: var(--text-xs); }
+    .grp li h3 { font-size: var(--text-xs); }
+    .grp li span { line-height: 1.5; }
+    .g-med, .g-ai { grid-column: 1 / -1; display: grid; gap: 5rem; }
+    .g-med { grid-template-columns: 22rem 1fr; }
+    .g-ai { grid-template-columns: 1fr 30rem; }
+    .g-ai summary { order: 2; }
+    .g-med summary h2, .g-ai summary h2 { margin-bottom: 1.25rem; }
+    .g-med summary, .g-ai summary { display: flex; flex-direction: column; gap: 0; }
+    .g-med ul, .g-ai ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .g-care summary img, .g-mkt summary img { height: 17rem; object-fit: contain; object-position: left center; border: 0; margin-bottom: 1.5rem; }
+    .g-care .g, .g-mkt .g { margin-top: 0.75rem; }
+    .hon { grid-template-columns: 5fr 7fr; gap: 6rem; }
+    .iss { padding-bottom: 7rem; }
+    .iss li { display: grid; grid-template-columns: 9rem 1fr; }
+  }
+</style>

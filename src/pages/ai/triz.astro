@@ -1,9 +1,9 @@
 ---
+import H from '../../components/v26/H.astro';
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import ProductHero from '../../components/products/ProductHero.astro';
 import ProductCta from '../../components/products/ProductCta.astro';
 import ProductNews from '../../components/news/ProductNews.astro';
-import RelatedTopics from '../../components/products/RelatedTopics.astro';
 import { PRODUCT_BY_SLUG } from '../../products.config';
 
 const product = PRODUCT_BY_SLUG.triz;
@@ -65,107 +65,48 @@ const stack = [
 ];
 ---
 <ProductLayout slug="triz">
-  <ProductHero product={product}>
-    <Fragment slot="hero-extras">
-      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
-        {headlineStats.map((s) => (
-          <div class="rounded-xl bg-white border border-neutral-200 px-4 py-3 md:px-5 md:py-4 shadow-sm">
-            <div class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)] tabular-nums">
-              {s.value}
-              {s.unit && <span class="text-sm font-medium text-[color:var(--color-ink-soft)] ml-1">{s.unit}</span>}
-            </div>
-            <div class="text-xs text-[color:var(--color-ink-soft)] mt-0.5">{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </Fragment>
-  </ProductHero>
+  <ProductHero product={product} facts={headlineStats} />
 
-  <!-- Intro -->
-  <section class="py-12 md:py-16">
-    <div class="max-w-4xl mx-auto px-4 lg:px-6 text-[color:var(--color-ink)] leading-relaxed">
-      <p class="text-base md:text-lg">
-        TRIZ（Theory of Inventive Problem Solving）是俄國工程師 Altshuller
-        從 200 萬筆專利中歸納出的發明問題解決理論 ——
-        <strong class="text-[color:var(--color-brand)]">所有重大發明都遵循少數幾種解題模式</strong>。
-        這套理論在傳統製造業（豐田、三星、現代）行之有年，但傳統 TRIZ 工具操作門檻高、需專家陪伴。
-      </p>
-      <p class="mt-4 text-base md:text-lg">
-        我們把整套 TRIZ 知識體系（40 原則、39 參數、263 矩陣、4 分離原理、Oxford Effects、AutoTRIZ Cases）
-        建成 RAG 向量庫，再以多角色 AI Agent 協作完成
-        <!-- ai-voice-ok: 四階段是產品定義的流程名稱 -->
-        <strong>「描述問題 → 識別矛盾 → 推薦原則 → 生成解法」</strong>四階段，
-        把專家門檻降到一段對話。
-      </p>
-      <p class="mt-4 text-base md:text-lg">
-        最適合<strong class="text-[color:var(--color-brand)]">製造業工程師、IT／產品設計團隊，以及任何卡在「改善 A 卻惡化 B」技術矛盾的研發人員</strong>：
+  <section class="band band-mist">
+    <div class="wrap pair body">
+      <div>
+        <p>
+          TRIZ（Theory of Inventive Problem Solving）是俄國工程師 Altshuller
+          從 200 萬筆專利中歸納出的發明問題解決理論 ——
+          <strong>所有重大發明都遵循少數幾種解題模式</strong>。
+          這套理論在傳統製造業（豐田、三星、現代）行之有年，但傳統 TRIZ 工具操作門檻高、需專家陪伴。
+        </p>
+        <p>
+          我們把整套 TRIZ 知識體系（40 原則、39 參數、263 矩陣、4 分離原理、Oxford Effects、AutoTRIZ Cases）
+          建成 RAG 向量庫，再以多角色 AI Agent 協作完成
+          <!-- ai-voice-ok: 四階段是產品定義的流程名稱 -->
+          <strong>「描述問題 → 識別矛盾 → 推薦原則 → 生成解法」</strong>四階段，
+          把專家門檻降到一段對話。
+        </p>
+      </div>
+      <p>
+        最適合<strong>製造業工程師、IT／產品設計團隊，以及任何卡在「改善 A 卻惡化 B」技術矛盾的研發人員</strong>：
         過去要靠資深專家陪伴查表，現在能用一段對話把矛盾系統化拆解、找到可行解法方向。
       </p>
     </div>
   </section>
 
-  <!-- Knowledge modules -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-12">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Knowledge Base</p>
-        <h2 class="section-title mt-2">六大知識模組</h2>
-        <p class="section-subtitle">完整 TRIZ 體系，6 組向量資料、可即時檢索</p>
-      </div>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {knowledgeModules.map((m) => (
-          <div class="rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-            <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-2">{m.kicker}</div>
-            <h3 class="font-bold text-base md:text-lg mb-3">{m.title}</h3>
-            <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed">{m.body}</p>
-          </div>
-        ))}
-      </div>
+  <section class="band wrap">
+    <div class="sec-h"><H t="4 階段多角色協作" /><p>每個角色獨立 SYSTEM_PROMPT、由主協調函數 onStep callback 即時回報進度</p></div>
+    <ol class="line-flow n4">{flow.map((s) => <li><h3>{s.title}</h3><p>{s.body}</p></li>)}</ol>
+  </section>
+
+  <section class="band band-mist">
+    <div class="wrap">
+      <div class="sec-h"><H t="六大知識模組" /><p>完整 TRIZ 體系，6 組向量資料、可即時檢索</p></div>
+      <div class="ruled n3 mods">{knowledgeModules.map((m) => <div><h3>{m.title}</h3><p>{m.body}</p></div>)}</div>
     </div>
   </section>
 
-  <!-- Multi-role flow -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-5xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Multi-Role AI Flow</p>
-        <h2 class="section-title mt-2">4 階段多角色協作</h2>
-        <p class="section-subtitle">每個角色獨立 SYSTEM_PROMPT、由主協調函數 onStep callback 即時回報進度</p>
-      </div>
-      <ol class="grid md:grid-cols-4 gap-4 md:gap-5">
-        {flow.map((s) => (
-          <li class="rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm relative">
-            <div class="text-3xl font-bold text-[color:var(--color-brand)] tabular-nums mb-2">{s.n}</div>
-            <h3 class="font-bold text-base mb-2">{s.title}</h3>
-            <p class="text-xs text-[color:var(--color-ink-soft)] leading-relaxed">{s.body}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
+  <section class="band wrap split">
+    <div><H t="技術堆疊" /><p class="soft d">React + Vite 前端 / Express + SQLite 後端 / 三階段 RAG 管線</p></div>
+    <dl class="rows">{stack.map((s) => <div><dt>{s.layer}</dt><dd>{s.body}</dd></div>)}</dl>
   </section>
-
-  <!-- Tech stack -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-5xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Architecture</p>
-        <h2 class="section-title mt-2">技術堆疊</h2>
-        <p class="section-subtitle">React + Vite 前端 / Express + SQLite 後端 / 三階段 RAG 管線</p>
-      </div>
-      <div class="rounded-2xl bg-white border border-neutral-200 overflow-hidden shadow-sm">
-        {stack.map((s, i) => (
-          <div class:list={['flex items-center gap-4 md:gap-6 px-5 md:px-7 py-4 md:py-5', i > 0 ? 'border-t border-neutral-100' : '']}>
-            <span class="shrink-0 inline-flex items-center justify-center w-20 h-7 rounded-md bg-[color:var(--color-brand)] text-white text-xs font-bold tracking-wider uppercase">
-              {s.layer}
-            </span>
-            <span class="text-sm text-[color:var(--color-ink)]">{s.body}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <RelatedTopics product="triz" />
 
   <ProductCta
     product={product}
@@ -175,3 +116,8 @@ const stack = [
 
   <ProductNews slot="news" target="triz" />
 </ProductLayout>
+<style>
+  .d { margin-top: 0.75rem; }
+  .rows dd { overflow-wrap: anywhere; }
+  @media (min-width: 48rem) { .mods { row-gap: 3rem; } .rows > * { grid-template-columns: 8rem 1fr; } }
+</style>

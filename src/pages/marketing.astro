@@ -1,9 +1,11 @@
 ---
+import H from '../components/v26/H.astro';
+import PageHead from '../components/v26/PageHead.astro';
+import ContactBlock from '../components/v26/ContactBlock.astro';
+import Faq from '../components/v26/Faq.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import FooterLinks from '../components/FooterLinks.astro';
-import ContactMap from '../components/ContactMap.astro';
-import CareTag from '../components/CareTag.astro';
 import ProductNews from '../components/news/ProductNews.astro';
 import RelatedTopics from '../components/products/RelatedTopics.astro';
 import { LINE_TEAM, CATEGORY_BY_SLUG } from '../products.config';
@@ -142,7 +144,6 @@ const categories = [
     name: '美妝保養類',
     note: '38 則廣告 · 進行中',
     cpa: '$2.99',
-    color: '#1A3A6B',
     leads: 1772,
     impressions: 473161,
     reach: 177439,
@@ -151,7 +152,6 @@ const categories = [
     name: '親子類',
     note: '46 則廣告 · 已關閉',
     cpa: '$1.94',
-    color: '#0F6E56',
     leads: 2138,
     impressions: 649223,
     reach: 222583,
@@ -160,7 +160,6 @@ const categories = [
     name: '旅遊類',
     note: '4 則廣告 · 已關閉',
     cpa: '$1.00',
-    color: '#BA7517',
     leads: 724,
     impressions: 127149,
     reach: 68248,
@@ -184,8 +183,27 @@ const cpaTable = [
   { rank: 13, cat: '親子', name: 'Parenting Ad-06', cpa: 3.23, leads: 173, spend: 560 },
   { rank: 14, cat: '美妝', name: 'Beauty Ad-05', cpa: 9.53, leads: 5, spend: 48 },
 ];
-const cpaTableJson = JSON.stringify(cpaTable);
-const categoriesJson = JSON.stringify(categories);
+const maxCpa = Math.max(...cpaTable.map((r) => r.cpa));
+
+// 三張比較圖：建置時就畫成橫條（原本用 D3 在瀏覽器畫，字太小、關掉 JS 就看不到）
+const usd = (c: { cpa: string }) => parseFloat(c.cpa.replace('$', ''));
+const short = (n: string) => n.replace('類', '');
+const pct = (n: number, max: number) => ((n / max) * 100).toFixed(0);
+const spend = categories.map((c) => Math.round(c.leads * usd(c)));
+const reachRate = categories.map((c) => +((c.reach / c.impressions) * 100).toFixed(1));
+const maxLeads = Math.max(...categories.map((c) => c.leads));
+const charts = [
+  { title: '各類別 CPA 對比', note: '越低越好', rows: categories.map((c) => ({ label: short(c.name), pct: pct(usd(c), Math.max(...categories.map(usd))), text: c.cpa, alt: false })) },
+  {
+    title: '成果數 vs 花費',
+    note: '親子成果最多 · 美妝花費最高',
+    rows: categories.flatMap((c, i) => [
+      { label: short(c.name), pct: pct(c.leads, maxLeads), text: `${c.leads.toLocaleString('en-US')} 筆`, alt: false },
+      { label: '', pct: pct(spend[i], Math.max(...spend)), text: `$${spend[i].toLocaleString('en-US')}`, alt: true },
+    ]),
+  },
+  { title: '觸及效率', note: '觸及人數 ÷ 曝光次數', rows: categories.map((c, i) => ({ label: short(c.name), pct: String(reachRate[i]), text: `${reachRate[i].toFixed(1)}%`, alt: false })) },
+];
 
 // Style categories for portfolio showcase
 const portfolioCats = [
@@ -229,616 +247,264 @@ const pricingTiers = [
 ---
 <BaseLayout title={pageTitle} description={pageDescription} ogImage="/assets/images/og/marketing.png" extraSchema={[serviceSchema, faqSchema]}>
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">數位行銷</span>
-    </div>
+  <main class="v26">
+    <PageHead here="數位行銷" title="數位行銷" lead="不靠硬廣：醫療專業出面、節氣內容鋪陳、法規先過一輪" facts={headlineStats}>
+      <p slot="above" class="ct"><i>{category.caretag.yao}</i>・{category.caretag.word} (care)</p>
+      <p class="note">資料來源：2026.04.01 — 2026.04.28 Meta Ads Manager 後台匯出（去識別化）</p>
+    </PageHead>
 
-    <!-- hero -->
-    <section class="relative pt-10 pb-12 md:pt-14 md:pb-16 overflow-hidden bg-gradient-to-b from-orange-50/40 to-white">
-      <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
-      <div class="absolute top-20 right-0 w-96 h-96 rounded-full bg-orange-100/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-      <div class="relative max-w-7xl mx-auto px-4 lg:px-6">
-        <CareTag caretag={category.caretag} size="lg" class="mb-4" />
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-          {category.kicker}
-        </p>
-        <h1 class="mt-3 text-3xl md:text-5xl font-bold leading-tight max-w-4xl">
-          數位行銷
-        </h1>
-        <p class="mt-4 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed md:whitespace-nowrap">
-          不靠硬廣：醫療專業出面、節氣內容鋪陳、法規先過一輪
-        </p>
-
-        <div class="mt-6 grid grid-cols-3 gap-3 md:gap-5">
-          {headlineStats.map((s) => (
-            <div class="rounded-xl bg-white border border-neutral-200 px-4 py-3 md:px-5 md:py-4 shadow-sm">
-              <div class="text-2xl md:text-3xl font-bold text-[color:var(--color-brand)] tabular-nums">
-                {s.value}
-                {s.unit && <span class="text-sm font-medium text-[color:var(--color-ink-soft)] ml-1">{s.unit}</span>}
-              </div>
-              <div class="text-xs text-[color:var(--color-ink-soft)] mt-0.5">{s.label}</div>
-            </div>
-          ))}
-        </div>
-        <div class="mt-3 text-xs text-[color:var(--color-ink-soft)]">
-          資料來源：2026.04.01 — 2026.04.28 Meta Ads Manager 後台匯出（去識別化）
-        </div>
+    <section class="band band-mist">
+      <div class="wrap">
+        <div class="sec-h"><H t="五個環節怎麼接起來" /><p>素材、醫友、投放、數據四邊共用同一份資料，每一環的結果都追得到</p></div>
+        <ol class="line-flow n5">{closedLoop.map((s) => <li><h3>{s.title}</h3><p>{s.body}</p></li>)}</ol>
       </div>
     </section>
 
-    <!-- 5 環閉環 -->
-    <section class="py-14 md:py-20 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="text-center mb-10">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Closed-Loop Methodology</p>
-          <h2 class="section-title mt-2">五個環節怎麼接起來</h2>
-          <p class="section-subtitle">素材、醫友、投放、數據四邊共用同一份資料，每一環的結果都追得到</p>
-        </div>
-        <div class="grid md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5">
-          {closedLoop.map((s) => (
-            <div class="rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-              <div class="flex items-baseline gap-2 mb-3">
-                <span class="text-2xl font-bold text-[color:var(--color-brand)] tabular-nums">{s.n}</span>
-                <span class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)]">{s.kicker}</span>
-              </div>
-              <h3 class="font-bold text-base text-[color:var(--color-ink)] mb-2">{s.title}</h3>
-              <p class="text-xs text-[color:var(--color-ink-soft)] leading-relaxed">{s.body}</p>
-            </div>
-          ))}
-        </div>
+    <section class="band wrap split">
+      <div>
+        <p class="tag">醫友資源池</p>
+        <H t="與 GCM 預防醫學發展協會合作 —— 900+ 醫療專業人員的內容池" />
       </div>
-    </section>
-
-    <!-- 醫友資源 -->
-    <section class="py-14 md:py-20">
-      <div class="max-w-5xl mx-auto px-4 lg:px-6">
-        <div class="rounded-2xl bg-gradient-to-br from-[color:var(--color-brand)] to-[color:var(--color-brand-deep)] text-white p-8 md:p-12 shadow-md">
-          <p class="text-xs md:text-sm font-bold tracking-widest uppercase opacity-80 mb-3">醫友資源池</p>
-          <h2 class="text-2xl md:text-4xl font-bold leading-tight mb-5">
-            與 GCM 預防醫學發展協會合作 ——<br class="hidden md:inline" />
-            900+ 醫療專業人員的內容池
-          </h2>
-          <p class="text-sm md:text-base opacity-90 leading-relaxed max-w-3xl">
+      <div>
+        <div class="body measure">
+          <p>
             該協會會員須具備國家醫師、營養師、藥師、護理師等醫療專業資格方可加入。
             從中遴選具社群經營基礎（粉絲數 1,000+）的醫療專業人士擔任「醫友」，
-            內容兼具<strong class="text-amber-300">專業公信力</strong>與<strong class="text-amber-300">社群傳播力</strong>，
+            內容兼具<strong>專業公信力</strong>與<strong>社群傳播力</strong>，
             遠勝一般 KOL/KOC 的安全性與說服力。
           </p>
-          <div class="mt-7 grid grid-cols-3 gap-4 max-w-2xl">
-            <div>
-              <div class="text-3xl md:text-4xl font-bold tabular-nums">900+</div>
-              <div class="text-xs opacity-80 mt-1">醫療專業會員</div>
-            </div>
-            <div>
-              <div class="text-3xl md:text-4xl font-bold tabular-nums">5+</div>
-              <div class="text-xs opacity-80 mt-1">專業類別</div>
-            </div>
-            <div>
-              <div class="text-3xl md:text-4xl font-bold tabular-nums">1K+</div>
-              <div class="text-xs opacity-80 mt-1">粉絲基礎門檻</div>
-            </div>
-          </div>
+        </div>
+        <dl class="nums">
+          <div><dt>900+</dt><dd>醫療專業會員</dd></div>
+          <div><dt>5+</dt><dd>專業類別</dd></div>
+          <div><dt>1K+</dt><dd>粉絲基礎門檻</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band band-mist">
+      <div class="wrap pair">
+        <div>
+          <H t="節氣為內容週期" />
+          <p class="soft d">
+            24 節氣是台灣民眾熟悉的生活節奏，每 15 天一個節氣，自然形成 24 個內容週期。
+            節氣與飲食、養生緊密相關，產品配對邏輯成立、長輩傳播力強。
+          </p>
+          <ul class="terms">{solarTerms.map((t) => <li><b>{t.name}</b><span>{t.date}</span><span>{t.theme}</span></li>)}</ul>
+        </div>
+        <div>
+          <H t="4 類試作模板" />
+          <p class="soft d">
+            針對不同產品類別與節慶情境，預先設計 4 種試作模板，加速內容生產、降低跨案複製成本。
+          </p>
+          <dl class="tpl">{trialTemplates.map((t) => <div><dt>{t.label}</dt><dd>{t.body}</dd></div>)}</dl>
         </div>
       </div>
     </section>
 
-    <!-- 24 節氣 + 4 類試作 -->
-    <section class="py-14 md:py-20 bg-neutral-50">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div class="grid md:grid-cols-2 gap-8 md:gap-12">
-          <!-- 24 節氣 -->
-          <div>
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Solar Terms × 24</p>
-            <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-3">節氣為內容週期</h2>
-            <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
-              24 節氣是台灣民眾熟悉的生活節奏，每 15 天一個節氣，自然形成 24 個內容週期。
-              節氣與飲食、養生緊密相關，產品配對邏輯成立、長輩傳播力強。
-            </p>
-            <div class="grid grid-cols-2 gap-3">
-              {solarTerms.map((t) => (
-                <div class="rounded-lg bg-white border border-neutral-200 px-4 py-3">
-                  <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)]">{t.name} · {t.date}</div>
-                  <div class="text-xs text-[color:var(--color-ink-soft)] mt-1">{t.theme}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <!-- 4 類試作 -->
-          <div>
-            <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Content Templates</p>
-            <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-3">4 類試作模板</h2>
-            <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-6">
-              針對不同產品類別與節慶情境，預先設計 4 種試作模板，加速內容生產、降低跨案複製成本。
-            </p>
-            <ul class="space-y-3">
-              {trialTemplates.map((t, i) => (
-                <li class="rounded-lg bg-white border border-neutral-200 p-4">
-                  <div class="flex items-baseline gap-3">
-                    <span class="text-lg font-bold text-[color:var(--color-brand)] tabular-nums shrink-0">{String(i + 1).padStart(2, '0')}</span>
-                    <div class="flex-1">
-                      <div class="font-bold text-sm text-[color:var(--color-ink)]">{t.label}</div>
-                      <p class="text-xs text-[color:var(--color-ink-soft)] mt-1 leading-relaxed">{t.body}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+    <section class="band wrap">
+      <div class="sec-h"><H t="律師團隊合規審查機制" /><p>酒類 / 食品 / 醫療廣告法規，內容發布前合規審查 SOP</p></div>
+      <div class="ruled n3">
+        {crisisSop.map((s) => <div><h3>{s.level}　{s.label}</h3><p class="tag">SLA · {s.sla}</p><p>{s.body}</p></div>)}
       </div>
+      <div class="rel"><RelatedTopics product="marketing" /></div>
     </section>
 
-    <!-- 合規 SOP -->
-    <section class="py-14 md:py-20">
-      <div class="max-w-5xl mx-auto px-4 lg:px-6">
-        <div class="text-center mb-10">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Compliance · Legal Review</p>
-          <h2 class="section-title mt-2">律師團隊合規審查機制</h2>
-          <p class="section-subtitle">酒類 / 食品 / 醫療廣告法規，內容發布前合規審查 SOP</p>
-        </div>
-        <div class="grid md:grid-cols-3 gap-4 md:gap-6">
-          {crisisSop.map((s) => (
-            <div class="rounded-2xl bg-white border border-neutral-200 p-6 shadow-sm">
-              <div class="flex items-baseline gap-3 mb-3">
-                <span class="inline-flex items-center justify-center w-12 h-7 rounded-md bg-[color:var(--color-brand)] text-white text-sm font-bold">{s.level}</span>
-                <span class="text-sm font-medium text-[color:var(--color-ink)]">{s.label}</span>
-              </div>
-              <div class="text-xs font-medium tracking-wider uppercase text-[color:var(--color-brand)] mb-2">SLA · {s.sla}</div>
-              <p class="text-xs text-[color:var(--color-ink-soft)] leading-relaxed">{s.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <RelatedTopics product="marketing" />
-
-  <!-- Differentiator -->
-  <section class="py-12 md:py-16">
-    <div class="max-w-4xl mx-auto px-4 lg:px-6 text-[color:var(--color-ink)] leading-relaxed">
-      <div class="rounded-2xl border border-orange-200 bg-orange-50/40 p-6 md:p-8">
-        <p class="text-base md:text-lg">
-          我們和一般行銷公司不一樣的地方，是
-          <strong class="text-[color:var(--color-brand)]">與通過醫師、藥師、營養師等國家考試的師級夥伴合作</strong>，
+    <section class="band dark">
+      <div class="wrap pair">
+        <p>
+          我們和一般行銷公司不一樣的地方，是<strong>與通過醫師、藥師、營養師等國家考試的師級夥伴合作</strong>，
           把專業知識帶進廣告素材的論述、視覺與投放策略。
         </p>
-        <p class="mt-4 text-base md:text-lg">
+        <p>
           這也讓我們同時擁有兩種少見的能力：
           <strong>看得懂專業內容的素材設計</strong> + <strong>盯得緊投放表現的數據思維</strong>。
           兩件事在同一個團隊裡接手，廣告才帶得動單。
         </p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Performance evidence -->
-  <section class="py-14 md:py-20 bg-neutral-50">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Performance Evidence</p>
-        <h2 class="section-title mt-2">投放實證 · 跨類別 CPA 表現</h2>
-        <p class="section-subtitle">三大類別整合 · 美妝保養、親子、旅遊 · 全部為表單成果</p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-4 md:gap-6 mb-12">
+    <section class="band wrap">
+      <div class="sec-h"><H t="投放實證 · 跨類別 CPA 表現" /><p>三大類別整合 · 美妝保養、親子、旅遊 · 全部為表單成果</p></div>
+      <div class="ruled n3 cats">
         {categories.map((c) => (
-          <div class="rounded-2xl p-6 md:p-7 text-white shadow-sm" style={`background: ${c.color}`}>
-            <div class="text-xs font-medium tracking-wider uppercase opacity-80 mb-2">{c.name}</div>
-            <div class="text-xs opacity-70 mb-4">{c.note}</div>
-            <div class="text-4xl font-bold tabular-nums">{c.cpa}</div>
-            <div class="text-xs opacity-70 mt-1 mb-5">平均每次成果成本</div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div><div class="opacity-70">成果數</div><div class="font-medium tabular-nums">{c.leads.toLocaleString()}</div></div>
-              <div><div class="opacity-70">觸及人數</div><div class="font-medium tabular-nums">{c.reach.toLocaleString()}</div></div>
-            </div>
+          <div>
+            <p class="k">{c.name}</p>
+            <p>{c.note}</p>
+            <p class="cpa">{c.cpa}</p>
+            <p>平均每次成果成本</p>
+            <dl>
+              <div><dt>成果數</dt><dd>{c.leads.toLocaleString('en-US')}</dd></div>
+              <div><dt>觸及人數</dt><dd>{c.reach.toLocaleString('en-US')}</dd></div>
+            </dl>
           </div>
         ))}
       </div>
-
-      <div class="grid md:grid-cols-3 gap-6 md:gap-8">
-        <!-- Bar chart: CPA comparison -->
-        <div class="rounded-xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-          <h3 class="text-sm font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)] mb-1">各類別 CPA 對比</h3>
-          <p class="text-xs text-[color:var(--color-ink-soft)] mb-4">越低越好</p>
-          <div id="chart-cpa" class="w-full" data-categories={categoriesJson}></div>
-        </div>
-
-        <!-- Bar chart: leads vs spend dual axis -->
-        <div class="rounded-xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-          <h3 class="text-sm font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)] mb-1">成果數 vs 花費</h3>
-          <p class="text-xs text-[color:var(--color-ink-soft)] mb-4">親子成果最多 · 美妝花費最高</p>
-          <div id="chart-leads" class="w-full" data-categories={categoriesJson}></div>
-        </div>
-
-        <!-- Reach efficiency -->
-        <div class="rounded-xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm">
-          <h3 class="text-sm font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)] mb-1">觸及效率</h3>
-          <p class="text-xs text-[color:var(--color-ink-soft)] mb-4">觸及人數 ÷ 曝光次數</p>
-          <div id="chart-reach" class="w-full" data-categories={categoriesJson}></div>
-        </div>
+      <div class="charts">
+        {charts.map((ch) => (
+          <figure>
+            <figcaption><h3 class="h-sub">{ch.title}</h3><p class="soft">{ch.note}</p></figcaption>
+            <dl>
+              {ch.rows.map((r) => <div><dt>{r.label}</dt><dd><i style={`width:${r.pct}%`} class:list={[r.alt && 'alt']}></i><span>{r.text}</span></dd></div>)}
+            </dl>
+          </figure>
+        ))}
       </div>
 
-      <!-- CPA ranking table -->
-      <div class="mt-10 rounded-xl bg-white border border-neutral-200 p-5 md:p-7 shadow-sm">
-        <h3 class="text-sm font-bold tracking-wider uppercase text-[color:var(--color-ink-soft)] mb-4">各主要廣告 CPA 完整排名（由低至高）</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="text-[color:var(--color-ink-soft)] border-b border-neutral-200 text-xs uppercase tracking-wider">
-                <th class="text-left py-2 pr-3 font-medium">#</th>
-                <th class="text-left py-2 pr-3 font-medium">類別</th>
-                <th class="text-left py-2 pr-3 font-medium">廣告組</th>
-                <th class="text-right py-2 pr-3 font-medium">CPA</th>
-                <th class="py-2 pr-3 font-medium" style="width:30%">成本視覺化</th>
-                <th class="text-right py-2 pr-3 font-medium">成果數</th>
-                <th class="text-right py-2 font-medium">花費</th>
+      <h3 class="h-sub rank">各主要廣告 CPA 完整排名（由低至高）</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>#</th><th>類別</th><th>廣告組</th><th class="num">CPA</th><th class="viz">成本視覺化</th><th class="num">成果數</th><th class="num">花費</th></tr></thead>
+          <tbody>
+            {cpaTable.map((r) => (
+              <tr>
+                <td>{String(r.rank).padStart(2, '0')}</td><td>{r.cat}</td><td>{r.name}</td>
+                <td class="num"><b>${r.cpa.toFixed(2)}</b></td>
+                <td class="viz"><i style={`width:${((r.cpa / maxCpa) * 100).toFixed(0)}%`}></i></td>
+                <td class="num">{r.leads.toLocaleString('en-US')}</td><td class="num">${r.spend.toLocaleString('en-US')}</td>
               </tr>
-            </thead>
-            <tbody id="cpa-table-body" data-table={cpaTableJson}></tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      <!-- Qualified leads banner -->
-      <div class="mt-10 rounded-2xl bg-[#1A3A6B] text-white p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-6">
-        <div class="shrink-0 w-12 h-12 rounded-lg bg-amber-400 text-[#1A3A6B] flex items-center justify-center text-xl font-extrabold">★</div>
-        <div class="flex-1">
-          <h3 class="font-bold text-base md:text-lg mb-2">
-            核心優勢：4,634 筆成果均為潛在顧客主動填寫表單，絕非單純曝光
-          </h3>
-          <p class="text-sm opacity-85 leading-relaxed">
+      <div class="lead4">
+        <div>
+          <h3 class="h-sub">核心優勢：4,634 筆成果均為潛在顧客主動填寫表單，絕非單純曝光</h3>
+          <p class="soft">
             每一筆成果都是對產品或服務有真實意圖的潛在顧客主動留下聯繫資訊，
             可直接整合 CRM 進行受眾分群、做後續行銷，
             而不是一般廣告常見的虛胖曝光數據。
           </p>
         </div>
-        <div class="shrink-0 rounded-lg bg-amber-400 text-[#1A3A6B] px-5 py-3 text-center">
-          <div class="font-bold">100% Qualified</div>
-          <div class="text-xs">表單 · 可追蹤 · 可行動</div>
+        <p><b>100% Qualified</b>表單 · 可追蹤 · 可行動</p>
+      </div>
+    </section>
+
+    <section class="band band-mist">
+      <div class="wrap">
+        <div class="sec-h"><H t="5 大產業跨類別實戰" /><p>每個賽道都有完整視覺語言掌握，不受限於單一風格</p></div>
+        <div class="ruled n5 port">
+          {portfolioCats.map((p) => <div><p class="k">{p.name}</p><p class="cpa">{p.cpa}</p><p>{p.style}</p><p>表單成果 {p.leads.toLocaleString('en-US')}</p></div>)}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Cross-category portfolio -->
-  <section class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-10">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Cross-Category Portfolio</p>
-        <h2 class="section-title mt-2">5 大產業跨類別實戰</h2>
-        <p class="section-subtitle">每個賽道都有完整視覺語言掌握，不受限於單一風格</p>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-        {portfolioCats.map((p, i) => (
-          <div class="rounded-xl bg-white border border-neutral-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-            <div class="aspect-square flex items-center justify-center text-white text-2xl font-bold tabular-nums" style={`background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-soft) 100%); opacity: ${0.85 - i*0.04}`}>
-              {p.cpa}
-            </div>
-            <div class="p-3 md:p-4">
-              <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-1">{p.name}</div>
-              <div class="text-xs text-[color:var(--color-ink-soft)] mb-2">{p.style}</div>
-              <div class="flex justify-between text-xs">
-                <span class="text-[color:var(--color-ink-soft)]">表單成果</span>
-                <span class="font-medium tabular-nums">{p.leads.toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Service offering -->
-  <section class="py-14 md:py-20 bg-gradient-to-b from-orange-50/40 to-white">
-    <div class="max-w-7xl mx-auto px-4 lg:px-6">
-      <div class="text-center mb-12">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Our Services</p>
-        <h2 class="section-title mt-2">我們提供的服務</h2>
-        <p class="section-subtitle">投放與素材一起交付</p>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-6 md:gap-8 mb-16">
-        <!-- Investing service -->
-        <div class="rounded-2xl bg-white border border-neutral-200 p-6 md:p-8 shadow-sm">
-          <h3 class="text-lg md:text-xl font-bold mb-4">新媒體廣告投放</h3>
-          <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-5">
-            師級夥伴 + 投放團隊一體服務。受眾規劃、素材策略、A/B 測試、CRM 對接，整趟一起協作。
-          </p>
-          <ul class="space-y-2 text-sm">
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>跨類別投放策略（醫療、美妝、親子、旅遊…）</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>每筆 leads 可追蹤、可進 CRM</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>每月成效報告 + 後續優化建議</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>師級夥伴內容審核（醫療類產品適用）</li>
+    <section class="band wrap">
+      <div class="sec-h"><H t="我們提供的服務" /><p>投放與素材一起交付</p></div>
+      <div class="pair">
+        <div>
+          <h3 class="h-sub">新媒體廣告投放</h3>
+          <p class="soft">師級夥伴 + 投放團隊一體服務。受眾規劃、素材策略、A/B 測試、CRM 對接，整趟一起協作。</p>
+          <ul class="ticks">
+            <li>跨類別投放策略（醫療、美妝、親子、旅遊…）</li>
+            <li>每筆 leads 可追蹤、可進 CRM</li>
+            <li>每月成效報告 + 後續優化建議</li>
+            <li>師級夥伴內容審核（醫療類產品適用）</li>
           </ul>
-          <a href={ctaHref} target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[color:var(--color-brand)] hover:underline">
-            聊聊您的投放需求 →
-          </a>
+          <a href={ctaHref} target="_blank" rel="noopener" class="go">聊聊您的投放需求</a>
         </div>
-
-        <!-- Creative service -->
-        <div class="rounded-2xl bg-white border border-neutral-200 p-6 md:p-8 shadow-sm">
-          <h3 class="text-lg md:text-xl font-bold mb-4">廣告素材製作</h3>
-          <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed mb-5">
-            業界數倍產圖效率 + 投放思維融入設計。每張素材都按投放成效來做，不只「好看」。
-          </p>
-          <ul class="space-y-2 text-sm">
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>業界 5× 產圖速度，A/B 測試永遠有彈藥</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>構圖、文案層次、CTA 位置基於 Meta 廣告邏輯</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>5 大產業視覺語言（自然、規格、氛圍、信任、體驗）</li>
-            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--color-brand)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>單張或大量買斷皆可，版權完整移交</li>
+        <div>
+          <h3 class="h-sub">廣告素材製作</h3>
+          <p class="soft">業界數倍產圖效率 + 投放思維融入設計。每張素材都按投放成效來做，不只「好看」。</p>
+          <ul class="ticks">
+            <li>業界 5× 產圖速度，A/B 測試永遠有彈藥</li>
+            <li>構圖、文案層次、CTA 位置基於 Meta 廣告邏輯</li>
+            <li>5 大產業視覺語言（自然、規格、氛圍、信任、體驗）</li>
+            <li>單張或大量買斷皆可，版權完整移交</li>
           </ul>
-          <a href="#pricing" class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[color:var(--color-brand)] hover:underline">
-            查看素材定價 →
-          </a>
+          <a href="#pricing" class="go">查看素材定價</a>
         </div>
       </div>
+    </section>
 
-      <!-- Pricing -->
-      <div id="pricing" class="scroll-mt-24">
-        <div class="text-center mb-10">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">Pricing</p>
-          <h2 class="section-title mt-2">素材方案與定價</h2>
-          <p class="section-subtitle">張數越多、單價越低</p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-4 md:gap-6">
+    <section id="pricing" class="band band-mist">
+      <div class="wrap">
+        <div class="sec-h"><H t="素材方案與定價" /><p>張數越多、單價越低</p></div>
+        <div class="price">
           {pricingTiers.map((tier) => (
-            <div class:list={[
-              'relative rounded-2xl p-6 md:p-7 shadow-sm',
-              tier.featured
-                ? 'bg-[#1A3A6B] text-white border-2 border-amber-400'
-                : 'bg-white border border-neutral-200',
-            ]}>
-              {tier.featured && (
-                <div class="absolute top-0 right-5 -translate-y-1/2 bg-amber-400 text-[#1A3A6B] text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-md">最受歡迎</div>
-              )}
-              <div class:list={['text-xs font-bold tracking-wider uppercase mb-2', tier.featured ? 'text-amber-300' : 'text-[color:var(--color-ink-soft)]']}>
-                {tier.label}
-              </div>
-              <div class:list={['text-sm font-medium mb-3', tier.featured ? 'text-amber-300' : 'text-[color:var(--color-brand)]']}>
-                {tier.qty}
-              </div>
-              <div class="text-4xl md:text-5xl font-bold tabular-nums">{tier.price}</div>
-              <div class:list={['text-xs mt-1 mb-2', tier.featured ? 'opacity-70' : 'text-[color:var(--color-ink-soft)]']}>
-                {tier.perImage}
-              </div>
-              {tier.saving && (
-                <div class:list={['inline-block mt-2 mb-3 text-xs font-medium px-2.5 py-1 rounded-md', tier.featured ? 'bg-amber-400/20 text-amber-200' : 'bg-amber-50 text-amber-700']}>
-                  {tier.saving}
-                </div>
-              )}
-              <p class:list={['text-sm leading-relaxed', tier.featured ? 'opacity-85' : 'text-[color:var(--color-ink-soft)]']}>
-                {tier.body}
-              </p>
-              <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener"
-                class:list={[
-                  'mt-6 block text-center px-5 py-2.5 rounded-md text-sm font-medium transition',
-                  tier.featured
-                    ? 'bg-amber-400 text-[#1A3A6B] hover:bg-amber-300'
-                    : 'border-2 border-[color:var(--color-brand)] text-[color:var(--color-brand)] hover:bg-[color:var(--color-brand)] hover:text-white',
-                ]}
-              >
-                立即諮詢
-              </a>
+            <div class:list={[tier.featured && 'on']}>
+              <p class="k">{tier.label}{tier.featured && <em>最受歡迎</em>}</p>
+              <p>{tier.qty}</p>
+              <p class="cpa">{tier.price}</p>
+              <p class="soft">{tier.perImage}</p>
+              {tier.saving && <p class="sv">{tier.saving}</p>}
+              <p class="soft b">{tier.body}</p>
+              <a class="go" href={ctaHref} target="_blank" rel="noopener">立即諮詢</a>
             </div>
           ))}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
     <ProductNews target="marketing" />
 
-    <!-- CTA -->
-    <section class="py-16 md:py-20 bg-gradient-to-b from-white to-orange-50/40">
-      <div class="max-w-3xl mx-auto px-4 lg:px-6 text-center">
-        <h2 class="text-2xl md:text-3xl font-bold text-[color:var(--color-ink)]">
-          準備好讓行銷真正帶單了嗎？
-        </h2>
-        <p class="mt-4 text-[color:var(--color-ink-soft)] leading-relaxed">
-          告訴我們您的產品類別與廣告目標，我們為您規劃投放策略 + 素材方案。最快 1 個工作天回覆。
-        </p>
-        <a href={ctaHref} target="_blank" rel="noopener" class="mt-8 btn-line">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.92 2 10.74c0 4.32 3.55 7.94 8.35 8.62l1.06.15.13-.97-.07-.71c.08-.47-.31-.91-.78-.97l-.16-.02C5.83 16.27 3 13.81 3 10.74 3 6.48 7.03 3 12 3s9 3.48 9 7.74c0 4.26-4.03 7.74-9 7.74h-.5l-3.83 2.41a.5.5 0 0 1-.74-.55l.84-3.07A9.06 9.06 0 0 0 22 10.74C22 5.92 17.52 2 12 2z"/></svg>
-          聊聊您的行銷需求
-        </a>
+    <section class="wrap cta">
+      <H t="準備好讓行銷真正帶單了嗎？" />
+      <div>
+        <p>告訴我們您的產品類別與廣告目標，我們為您規劃投放策略 + 素材方案。最快 1 個工作天回覆。</p>
+        <p class="links"><a href={ctaHref} target="_blank" rel="noopener" class="bubble">聊聊您的行銷需求</a></p>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="py-14 md:py-20 border-t border-neutral-200/70">
-      <div class="max-w-3xl mx-auto px-4 lg:px-6">
-        <div class="mb-8">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">FAQ</p>
-          <h2 class="mt-2 text-2xl md:text-3xl font-bold">常見問題</h2>
-        </div>
-        <div class="space-y-3">
-          {marketingFaqs.map((f) => (
-            <details class="group rounded-xl bg-white border border-neutral-200 shadow-sm overflow-hidden" open>
-              <summary class="cursor-pointer p-5 md:p-6 flex items-start gap-4 list-none">
-                <span class="flex-1 font-bold text-[color:var(--color-ink)]">{f.q}</span>
-                <svg class="shrink-0 w-5 h-5 mt-0.5 text-[color:var(--color-ink-soft)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="px-5 md:px-6 pb-5 md:pb-6 pt-0 text-[color:var(--color-ink-soft)] leading-relaxed border-t border-neutral-100">
-                <p class="pt-4">{f.a}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Faq faqs={marketingFaqs} />
 
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
-
-<script>
-  import * as d3 from 'd3';
-
-  const BRAND = '#c6461c';
-  const TEAL = '#0F6E56';
-  const NAVY = '#1A3A6B';
-  const AMBER = '#BA7517';
-  const MUTED = '#6B7A99';
-
-  type Cat = { name: string; cpa: string; color: string; leads: number; impressions: number; reach: number };
-
-  function parseCats(id: string): Cat[] {
-    const el = document.getElementById(id);
-    return JSON.parse(el?.getAttribute('data-categories') || '[]');
+<style>
+  .ct { font-weight: 700; margin-top: 1.25rem; }
+  .ct i { font-style: normal; color: var(--color-brand); }
+  .d { margin-top: 0.75rem; }
+  .tag { color: var(--color-brand); font-weight: 700; }
+  .nums { margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .nums dt { font-size: var(--text-title); font-weight: 800; line-height: 1.2; }
+  .nums dd { color: var(--color-text-soft); line-height: 1.5; }
+  .terms { margin-top: 1.5rem; }
+  .terms li { display: grid; grid-template-columns: 4rem 4rem 1fr; padding-block: 0.75rem; border-top: 1px solid var(--color-rule); }
+  .tpl { margin-top: 1.5rem; }
+  .tpl div { padding-block: 0.9rem; border-top: 1px solid var(--color-rule); line-height: 1.6; }
+  .tpl dt { font-weight: 700; }
+  .tpl dd { color: var(--color-text-soft); }
+  .rel { margin-top: 1.5rem; }
+  .dark { background: var(--color-text); color: var(--color-paper); }
+  .cpa { font-size: var(--text-title); font-weight: 800; line-height: 1.2; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .k { margin: 0; font-weight: 700; color: var(--color-text); }
+  .cats dl { margin-top: 1rem; }
+  .cats dl div { display: flex; justify-content: space-between; border-top: 1px solid var(--color-rule); padding-block: 0.5rem; }
+  .charts { margin-top: 3.5rem; display: grid; gap: 2.5rem; }
+  .charts dl { margin-top: 1rem; display: grid; gap: 0.6rem; }
+  .charts dl div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; line-height: 1.4; }
+  .charts dd { display: grid; grid-template-columns: 1fr 5.5rem; align-items: center; gap: 0.75rem; }
+  .charts i, .viz i { display: block; height: 0.9rem; background: var(--color-brand); }
+  .charts i.alt { background: var(--color-text-soft); }
+  .charts span { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rank { margin-block: 3.5rem 1rem; }
+  .tbl .viz { display: none; }
+  .tbl :is(th, td):nth-child(1) { display: none; }
+  .tbl :is(th, td) { padding-right: 0.75rem; white-space: nowrap; }
+  .lead4 { margin-top: 3rem; padding: 1.75rem 1.25rem; background: var(--color-mist); display: grid; gap: 1.25rem; }
+  .lead4 .soft { margin-top: 0.5rem; }
+  .lead4 b { display: block; font-size: var(--text-base); }
+  .port .cpa { margin-block: 0.25rem; }
+  .pair .ticks { margin-block: 1rem; }
+  .price { display: grid; gap: 1.5rem; }
+  .price > div { background: var(--color-paper); padding: 1.5rem 1.25rem; border-top: 0.4rem solid var(--color-text); }
+  .price .on { border-color: var(--color-brand); }
+  .price em { font-style: normal; float: right; color: var(--color-brand); }
+  .price .cpa { margin-block: 0.75rem 0.25rem; }
+  .price .sv { font-weight: 700; }
+  .price .b { margin-block: 0.75rem 0.5rem; }
+  .cta { padding-block: 3rem 1rem; display: grid; gap: 1rem; }
+  @media (min-width: 48rem) {
+    .tbl .viz { display: table-cell; width: 30%; }
+    .tbl :is(th, td):nth-child(1) { display: table-cell; }
+    .tbl :is(th, td) { padding-right: 1.5rem; }
+    .lead4 { grid-template-columns: 1fr auto; gap: 3rem; padding: 2.25rem; align-items: center; }
+    .price { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .price > div { padding: 1.75rem; }
+    .cta { grid-template-columns: 1fr 1fr; gap: 3rem; }
   }
-
-  // ----- chart-cpa -----
-  function drawCpaChart() {
-    const host = document.getElementById('chart-cpa');
-    if (!host) return;
-    const cats = parseCats('chart-cpa');
-    host.innerHTML = '';
-    const margin = { top: 8, right: 8, bottom: 24, left: 36 };
-    const width = host.clientWidth || 280;
-    const height = 180;
-    const svg = d3.select(host).append('svg').attr('width', width).attr('height', height).attr('viewBox', `0 0 ${width} ${height}`).style('max-width', '100%');
-    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-    const w = width - margin.left - margin.right;
-    const h = height - margin.top - margin.bottom;
-    const data = cats.map((c) => ({ name: c.name, value: parseFloat(c.cpa.replace('$', '')), color: c.color }));
-    const x = d3.scaleBand().domain(data.map((d) => d.name)).range([0, w]).padding(0.3);
-    const y = d3.scaleLinear().domain([0, 3.5]).range([h, 0]);
-    g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickSize(0)).attr('font-size', 10).attr('color', MUTED);
-    g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat((d) => `$${d}`)).attr('font-size', 9).attr('color', MUTED);
-    g.selectAll('rect').data(data).join('rect')
-      .attr('x', (d) => x(d.name) || 0)
-      .attr('y', (d) => y(d.value))
-      .attr('width', x.bandwidth())
-      .attr('height', (d) => h - y(d.value))
-      .attr('rx', 3)
-      .attr('fill', (d) => d.color)
-      .attr('opacity', 0.85);
-    g.selectAll('text.lbl').data(data).join('text')
-      .attr('class', 'lbl')
-      .attr('x', (d) => (x(d.name) || 0) + x.bandwidth() / 2)
-      .attr('y', (d) => y(d.value) - 6)
-      .attr('text-anchor', 'middle')
-      .attr('font-size', 11)
-      .attr('font-weight', 'bold')
-      .attr('fill', (d) => d.color)
-      .text((d) => `$${d.value.toFixed(2)}`);
-  }
-
-  // ----- chart-leads -----
-  function drawLeadsChart() {
-    const host = document.getElementById('chart-leads');
-    if (!host) return;
-    const cats = parseCats('chart-leads');
-    host.innerHTML = '';
-    const margin = { top: 8, right: 36, bottom: 24, left: 36 };
-    const width = host.clientWidth || 280;
-    const height = 180;
-    const svg = d3.select(host).append('svg').attr('width', width).attr('height', height).attr('viewBox', `0 0 ${width} ${height}`).style('max-width', '100%');
-    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-    const w = width - margin.left - margin.right;
-    const h = height - margin.top - margin.bottom;
-    type Row = { name: string; leads: number; spend: number; color: string };
-    const data: Row[] = cats.map((c) => ({ name: c.name.replace('類', ''), leads: c.leads, spend: Math.round(c.leads * parseFloat(c.cpa.replace('$', ''))), color: c.color }));
-    const x = d3.scaleBand().domain(data.map((d) => d.name)).range([0, w]).padding(0.4);
-    const xSub = d3.scaleBand().domain(['leads', 'spend']).range([0, x.bandwidth()]).padding(0.05);
-    const yLeads = d3.scaleLinear().domain([0, d3.max(data, (d) => d.leads) || 0]).range([h, 0]);
-    const ySpend = d3.scaleLinear().domain([0, d3.max(data, (d) => d.spend) || 0]).range([h, 0]);
-    g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickSize(0)).attr('font-size', 10).attr('color', MUTED);
-    g.append('g').call(d3.axisLeft(yLeads).ticks(4).tickFormat((d) => d3.format('~s')(d as number))).attr('font-size', 9).attr('color', MUTED);
-    g.append('g').attr('transform', `translate(${w},0)`).call(d3.axisRight(ySpend).ticks(4).tickFormat((d) => `$${d3.format('~s')(d as number)}`)).attr('font-size', 9).attr('color', MUTED);
-    data.forEach((d) => {
-      const grp = g.append('g').attr('transform', `translate(${x(d.name)},0)`);
-      grp.append('rect').attr('x', xSub('leads') || 0).attr('y', yLeads(d.leads)).attr('width', xSub.bandwidth()).attr('height', h - yLeads(d.leads)).attr('rx', 3).attr('fill', d.color).attr('opacity', 0.85);
-      grp.append('rect').attr('x', xSub('spend') || 0).attr('y', ySpend(d.spend)).attr('width', xSub.bandwidth()).attr('height', h - ySpend(d.spend)).attr('rx', 3).attr('fill', d.color).attr('opacity', 0.4);
-    });
-  }
-
-  // ----- chart-reach -----
-  function drawReachChart() {
-    const host = document.getElementById('chart-reach');
-    if (!host) return;
-    const cats = parseCats('chart-reach');
-    host.innerHTML = '';
-    const margin = { top: 8, right: 8, bottom: 24, left: 36 };
-    const width = host.clientWidth || 280;
-    const height = 180;
-    const svg = d3.select(host).append('svg').attr('width', width).attr('height', height).attr('viewBox', `0 0 ${width} ${height}`).style('max-width', '100%');
-    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
-    const w = width - margin.left - margin.right;
-    const h = height - margin.top - margin.bottom;
-    const data = cats.map((c) => ({ name: c.name.replace('類', ''), value: c.impressions ? +(c.reach / c.impressions * 100).toFixed(1) : 0, color: c.color }));
-    const x = d3.scaleBand().domain(data.map((d) => d.name)).range([0, w]).padding(0.3);
-    const y = d3.scaleLinear().domain([0, 65]).range([h, 0]);
-    g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickSize(0)).attr('font-size', 10).attr('color', MUTED);
-    g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat((d) => `${d}%`)).attr('font-size', 9).attr('color', MUTED);
-    g.selectAll('rect').data(data).join('rect')
-      .attr('x', (d) => x(d.name) || 0)
-      .attr('y', (d) => y(d.value))
-      .attr('width', x.bandwidth())
-      .attr('height', (d) => h - y(d.value))
-      .attr('rx', 3)
-      .attr('fill', (d) => d.color)
-      .attr('opacity', 0.85);
-    g.selectAll('text.lbl').data(data).join('text')
-      .attr('class', 'lbl')
-      .attr('x', (d) => (x(d.name) || 0) + x.bandwidth() / 2)
-      .attr('y', (d) => y(d.value) - 6)
-      .attr('text-anchor', 'middle')
-      .attr('font-size', 11)
-      .attr('font-weight', 'bold')
-      .attr('fill', (d) => d.color)
-      .text((d) => `${d.value.toFixed(1)}%`);
-  }
-
-  // ----- CPA table -----
-  function renderCpaTable() {
-    const tbody = document.getElementById('cpa-table-body');
-    if (!tbody) return;
-    type Row = { rank: number; cat: string; name: string; cpa: number; leads: number; spend: number };
-    const rows: Row[] = JSON.parse(tbody.getAttribute('data-table') || '[]');
-    const max = d3.max(rows, (r) => r.cpa) || 1;
-    const colorMap: Record<string, string> = { 旅遊: AMBER, 親子: TEAL, 美妝: NAVY };
-    const tagBg: Record<string, string> = { 旅遊: 'bg-amber-50 text-amber-700', 親子: 'bg-emerald-50 text-emerald-700', 美妝: 'bg-blue-50 text-blue-700' };
-    const html = rows.map((r) => {
-      const pct = ((r.cpa / max) * 100).toFixed(0);
-      const c = colorMap[r.cat] || BRAND;
-      return `
-        <tr class="border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
-          <td class="py-2.5 pr-3 text-xs text-neutral-400 font-mono">${String(r.rank).padStart(2, '0')}</td>
-          <td class="py-2.5 pr-3"><span class="text-xs px-1.5 py-0.5 rounded ${tagBg[r.cat] || 'bg-neutral-100'}">${r.cat}</span></td>
-          <td class="py-2.5 pr-3 text-sm">${r.name}</td>
-          <td class="py-2.5 pr-3 text-right font-medium tabular-nums" style="color: ${c}">$${r.cpa.toFixed(2)}</td>
-          <td class="py-2.5 pr-3"><div class="h-1.5 rounded-full bg-neutral-100 overflow-hidden"><div class="h-full" style="width:${pct}%;background:${c}"></div></div></td>
-          <td class="py-2.5 pr-3 text-right tabular-nums text-sm">${r.leads.toLocaleString()}</td>
-          <td class="py-2.5 text-right tabular-nums text-sm">$${r.spend.toLocaleString()}</td>
-        </tr>
-      `;
-    }).join('');
-    tbody.innerHTML = html;
-  }
-
-  function renderAll() {
-    drawCpaChart();
-    drawLeadsChart();
-    drawReachChart();
-    renderCpaTable();
-  }
-
-  renderAll();
-  let rt: number | undefined;
-  window.addEventListener('resize', () => {
-    if (rt) window.clearTimeout(rt);
-    rt = window.setTimeout(renderAll, 200);
-  });
-</script>
+  @media (min-width: 64rem) { .charts { grid-template-columns: repeat(3, 1fr); gap: 4rem; } .price { gap: 2.5rem; } .cta { padding-block: 5rem 1rem; gap: 5rem; } }
+</style>

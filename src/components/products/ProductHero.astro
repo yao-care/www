@@ -1,49 +1,32 @@
 ---
-import type { Product } from '../../products.config';
+// 產品頁開頭：麵包屑、名稱、標語、對外網址，右側放實際畫面（figure slot）或重點數字。
+import { CATEGORY_BY_SLUG, type Product } from '../../products.config';
+import PageHead from '../v26/PageHead.astro';
 
 interface Props {
   product: Product;
-  /** Override what shows above the title; defaults to cardKicker */
-  kicker?: string;
-  /** 標語在桌機（md+）強制單行；僅短標語適用，長標語勿開以免 md 溢出 */
-  taglineNowrap?: boolean;
+  facts?: readonly { value: string; unit?: string; label: string }[];
 }
-
-const { product, kicker, taglineNowrap = false } = Astro.props;
-const displayKicker = kicker ?? product.cardKicker;
+const { product, facts } = Astro.props;
+const category = CATEGORY_BY_SLUG[product.category];
+const head = { crumbs: [{ href: category.href, label: category.label }], here: product.title, title: product.title, lead: product.tagline, facts };
 ---
-<section class="relative pt-10 pb-12 md:pt-14 md:pb-16 overflow-hidden bg-gradient-to-b from-orange-50/40 to-white">
-  <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-orange-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
-  <div class="absolute top-20 right-0 w-96 h-96 rounded-full bg-orange-100/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
-
-  <div class="relative max-w-7xl mx-auto px-4 lg:px-6">
-    <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-      {displayKicker}
-    </p>
-    <h1 class="mt-3 text-3xl md:text-5xl font-bold leading-tight max-w-4xl">
-      {product.title}
-    </h1>
-    <p
-      class:list={[
-        'mt-4 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed',
-        taglineNowrap && 'md:whitespace-nowrap',
-      ]}
-    >
-      {product.tagline}
-    </p>
-    {product.externalUrl && (
-      <div class="mt-6">
-        <a
-          href={product.externalUrl}
-          target="_blank"
-          rel="noopener"
-          class="inline-flex items-center gap-2 text-sm font-medium text-[color:var(--color-brand)] hover:underline underline-offset-4"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          {product.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
-        </a>
-      </div>
-    )}
+{Astro.slots.has('figure') ? (
+  <PageHead {...head}>
+    <p slot="above" class="k">{product.cardKicker}</p>
+    {product.externalUrl && <p class="site"><a href={product.externalUrl} target="_blank" rel="noopener">{product.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></p>}
     <slot name="hero-extras" />
-  </div>
-</section>
+    <slot name="figure" slot="figure" />
+  </PageHead>
+) : (
+  <PageHead {...head}>
+    <p slot="above" class="k">{product.cardKicker}</p>
+    {product.externalUrl && <p class="site"><a href={product.externalUrl} target="_blank" rel="noopener">{product.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></p>}
+    <slot name="hero-extras" />
+  </PageHead>
+)}
+<style>
+  .k { margin-top: 1.25rem; margin-bottom: -0.75rem; color: var(--color-text-soft); }
+  .site { margin-top: 0.75rem; }
+  .site a { color: var(--color-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+</style>

@@ -1,0 +1,8 @@
+---
+// 段落大標：外觀同 .h-title，斷行只落在詞界（見 lib/phrase.ts）。
+import { phrase } from '../../lib/phrase';
+interface Props { t: string; as?: 'h2' | 'h3' | 'p' }
+// rest 會帶到呼叫頁的 data-astro-cid，讓頁面 scoped 樣式選得到這個標題
+const { t, as: Tag = 'h2', ...rest } = Astro.props;
+---
+<Tag {...rest} class="h-title kp" set:html={phrase(t)} />

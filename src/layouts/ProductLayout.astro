@@ -7,8 +7,8 @@ import { GLOSSARY } from '../glossary.config';
 import { GUIDES } from '../guides.config';
 import Nav from '../components/Nav.astro';
 import FooterLinks from '../components/FooterLinks.astro';
-import ContactMap from '../components/ContactMap.astro';
 import Analytics from '../components/Analytics.astro';
+import ProductTail from '../components/v26/ProductTail.astro';
 
 interface Props {
   slug: Product['slug'];
@@ -19,15 +19,13 @@ interface Props {
   faqOpen?: boolean;
   /** 頁面內容最後核對日（YYYY-MM-DD），輸出到 SoftwareApplication 的 dateModified */
   dateModified?: string;
-  /** true：FAQ 與延伸閱讀改用與正文相同的 max-w-7xl 左緣（正文段落全用 7xl 的頁面才開） */
-  wide?: boolean;
   /** 延伸閱讀最多顯示幾張（預設全部） */
   furtherLimit?: number;
   /** true：延伸閱讀只留類別與標題，不顯示摘要與導言 */
   furtherCompact?: boolean;
 }
 
-const { slug, title, description, dateModified, ogImage: ogImagePath, faqOpen = true, wide = false, furtherLimit, furtherCompact = false } = Astro.props;
+const { slug, title, description, dateModified, ogImage: ogImagePath, faqOpen = true, furtherLimit, furtherCompact = false } = Astro.props;
 const product = PRODUCT_BY_SLUG[slug];
 const category = CATEGORY_BY_SLUG[product.category];
 const faqs = PRODUCT_FAQS[slug] ?? [];
@@ -38,12 +36,6 @@ const allGuides = GUIDES.filter((g) => g.related?.includes(slug));
 // furtherLimit：情境指南優先，剩下名額給名詞解釋
 const relatedGuides = furtherLimit != null ? allGuides.slice(0, furtherLimit) : allGuides;
 const relatedTerms = furtherLimit != null ? allTerms.slice(0, Math.max(0, furtherLimit - relatedGuides.length)) : allTerms;
-const hasFurtherReading = relatedTerms.length > 0 || relatedGuides.length > 0;
-
-// 開發與維運單位（實體歸屬）：LLM 讀正文的權重高於結構化資料，schema 有寫、正文也要寫。
-// 產品站各自在別的網域，這段是官網這側「誰做的」的唯一可見出處。
-const externalHost = product.externalUrl?.replace(/^https?:\/\//, '').replace(/\/$/, '');
-const repoName = product.repoUrl?.replace('https://github.com/', '');
 
 const pageTitle = title ?? `${product.title} · yao.care`;
 const pageDescription = description ?? product.description;
@@ -141,122 +133,14 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <Analytics />
   </head>
-  <body class="bg-white text-[color:var(--color-ink)] antialiased">
+  <body class="antialiased">
     <Nav />
-    <main class="pt-20">
-      <!-- breadcrumb -->
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-        <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-        <span class="mx-1.5">›</span>
-        <a href={category.href} class="hover:text-[color:var(--color-brand)]">{category.label}</a>
-        <span class="mx-1.5">›</span>
-        <span class="text-[color:var(--color-ink)]">{product.title}</span>
-      </div>
-
+    <main class="v26">
       <slot />
-
-      {faqs.length > 0 && (
-        <section class="py-14 md:py-20 border-t border-neutral-200/70">
-          <div class:list={[wide ? 'max-w-7xl' : 'max-w-3xl', 'mx-auto px-4 lg:px-6']}>
-            <div class="mb-8">
-              <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-                FAQ
-              </p>
-              <h2 class="mt-2 text-2xl md:text-3xl font-bold">常見問題</h2>
-            </div>
-            <div class:list={['space-y-3', wide && 'max-w-3xl']}>
-              {faqs.map((f) => (
-                <details class="group rounded-xl bg-white border border-neutral-200 shadow-sm overflow-hidden" open={faqOpen}>
-                  <summary class="cursor-pointer p-5 md:p-6 flex items-start gap-4 list-none">
-                    <span class="flex-1 font-bold text-[color:var(--color-ink)]">{f.q}</span>
-                    <svg class="shrink-0 w-5 h-5 mt-0.5 text-[color:var(--color-ink-soft)] transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                  </summary>
-                  <div class="px-5 md:px-6 pb-5 md:pb-6 pt-0 text-[color:var(--color-ink-soft)] leading-relaxed border-t border-neutral-100">
-                    <p class="pt-4">{f.a}</p>
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {hasFurtherReading && (
-        <section class="py-14 md:py-20 border-t border-neutral-200/70 bg-neutral-50">
-          <div class:list={[wide ? 'max-w-7xl' : 'max-w-5xl', 'mx-auto px-4 lg:px-6']}>
-            <div class="mb-8">
-              <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-                Further Reading
-              </p>
-              <h2 class="mt-2 text-2xl md:text-3xl font-bold">延伸閱讀</h2>
-              {!furtherCompact && (
-                <p class="mt-2 text-sm md:text-base text-[color:var(--color-ink-soft)]">
-                  與 {product.title} 相關的名詞解釋與情境指南
-                </p>
-              )}
-            </div>
-            <div class:list={['grid gap-4 md:gap-5', furtherCompact ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2']}>
-              {relatedGuides.map((g) => (
-                <a
-                  href={`/guides/${g.slug}/`}
-                  class="group block rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm hover:border-[color:var(--color-brand)] transition-colors"
-                >
-                  <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-2">情境指南</div>
-                  <h3 class="font-bold text-base md:text-lg mb-2 group-hover:text-[color:var(--color-brand)]">{g.question}</h3>
-                  {!furtherCompact && <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed line-clamp-3">{g.answer}</p>}
-                </a>
-              ))}
-              {relatedTerms.map((t) => (
-                <a
-                  href={`/glossary/${t.slug}/`}
-                  class="group block rounded-2xl bg-white border border-neutral-200 p-5 md:p-6 shadow-sm hover:border-[color:var(--color-brand)] transition-colors"
-                >
-                  <div class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-2">名詞解釋</div>
-                  <h3 class="font-bold text-base md:text-lg mb-2 group-hover:text-[color:var(--color-brand)]">{t.term}</h3>
-                  {!furtherCompact && <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed line-clamp-3">{t.oneLiner}</p>}
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <slot name="news" />
-
-      <!-- 開發與維運單位：實體歸屬的可見出處，全產品頁共用 -->
-      <section class="max-w-7xl mx-auto px-4 lg:px-6 pb-12">
-        <div class="rounded-2xl border border-neutral-200 bg-neutral-50 p-5 md:p-6">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-[color:var(--color-brand)] mb-3">開發與維運</h2>
-          <p class="text-sm text-[color:var(--color-ink-soft)] leading-relaxed">
-            {product.title} 由<strong class="text-[color:var(--color-ink)]">{SITE.legalName}</strong>（{SITE.name}，統一編號 {SITE.taxId}，
-            地址：台中市西區台灣大道二段220號12樓）開發與維運。
-            {externalHost && (
-              <>
-                {' '}服務網站：<a href={product.externalUrl} class="underline hover:text-[color:var(--color-brand)]">{externalHost}</a>。
-              </>
-            )}
-            {repoName && (
-              <>
-                {' '}原始碼：<a href={product.repoUrl} rel="noopener" class="underline hover:text-[color:var(--color-brand)]">{repoName}</a>。
-              </>
-            )}
-            {' '}聯絡：<a href={`mailto:${SITE.email}`} class="underline hover:text-[color:var(--color-brand)]">{SITE.email}</a>
-          </p>
-        </div>
-      </section>
-
-      <!-- back to category hub -->
-      <div class="max-w-7xl mx-auto px-4 lg:px-6 py-12 border-t border-neutral-200/70">
-        <a
-          href={category.href}
-          class="inline-flex items-center gap-2 text-sm text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          回 {category.label}
-        </a>
-      </div>
-
-      <ContactMap />
+      <!-- 後段含「開發與維運」：LLM 讀正文的權重高於結構化資料，誰做的要在正文寫出來 -->
+      <ProductTail product={product} category={category} faqs={faqs} faqOpen={faqOpen} guides={relatedGuides} terms={relatedTerms} compact={furtherCompact}>
+        <slot name="news" slot="news" />
+      </ProductTail>
     </main>
     <FooterLinks />
   </body>

@@ -3,7 +3,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Nav from '../../../components/Nav.astro';
 import FooterLinks from '../../../components/FooterLinks.astro';
-import ContactMap from '../../../components/ContactMap.astro';
+import ContactBlock from '../../../components/v26/ContactBlock.astro';
+import PageHead from '../../../components/v26/PageHead.astro';
 import NewsArticle from '../../../components/news/NewsArticle.astro';
 import { NEWS_TARGET_BY_SLUG } from '../../../news.config';
 import { GLOSSARY } from '../../../glossary.config';
@@ -38,6 +39,7 @@ interface Props {
 const { entry } = Astro.props;
 const data = entry.data;
 const target = NEWS_TARGET_BY_SLUG[data.target];
+const dateStr = data.publishedAt.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
 
 // 同主題其他議題（永久語料互連 → 建立主題權威）
 const allNews = await getCollection('news');
@@ -107,58 +109,40 @@ const noindex = !isNewsIndexable(data.relevance);
   noindex={noindex}
 >
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-3xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <a href="/news/" class="hover:text-[color:var(--color-brand)]">議題追蹤</a>
-      <span class="mx-1.5">›</span>
-      <a href={target.pageUrl} class="hover:text-[color:var(--color-brand)]">{target.title}</a>
+  <main class="v26">
+    <PageHead crumbs={[{ href: '/news/', label: '議題追蹤' }, { href: target.pageUrl, label: target.title }]} title={data.titleZh ?? data.title} small>
+      <p slot="above" class="note">{target.categoryLabel}</p>
+      {data.titleZh && data.titleZh !== data.title && <p class="note">原標題：{data.title}</p>}
+      <p class="note">來源：{data.source} ·  {dateStr}</p>
+    </PageHead>
+
+    <div class="wrap art">
+      <NewsArticle entry={entry} />
+      <aside>
+        {relatedNews.length > 0 && (
+          <div>
+            <p class="h-sub">同主題其他議題</p>
+            <ul class="list">
+              {relatedNews.map((r) => <li><a href={`/news/${r.data.target}/${hrefSlug(r)}/`}>{r.data.titleZh ?? r.data.title}<span class="clamp">{r.data.newsBrief}</span></a></li>)}
+            </ul>
+          </div>
+        )}
+        {relatedTerms.length > 0 && (
+          <div>
+            <p class="h-sub">相關名詞解釋</p>
+            <ul class="list">{relatedTerms.map((t) => <li><a href={`/glossary/${t.slug}/`}>{t.term}</a></li>)}</ul>
+          </div>
+        )}
+        <ul class="list">
+          <li><a href={target.pageUrl}>前往 {target.title}</a></li>
+          <li><a href="/news/">看更多議題追蹤</a></li>
+          <li><a href="/guides/">情境指南</a></li>
+          <li><a href="/glossary/">名詞解釋</a></li>
+        </ul>
+      </aside>
     </div>
 
-    <NewsArticle entry={entry} />
-
-    <!-- 相關議題 + 交叉連結（永久語料互連，建立主題權威） -->
-    <section class="max-w-3xl mx-auto px-4 lg:px-6 pb-4">
-      {relatedNews.length > 0 && (
-        <div class="pt-8 border-t border-neutral-200">
-          <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">同主題其他議題</p>
-          <ul class="mt-4 space-y-3">
-            {relatedNews.map((r) => (
-              <li>
-                <a href={`/news/${r.data.target}/${hrefSlug(r)}/`} class="group block">
-                  <span class="font-medium text-[color:var(--color-ink)] group-hover:text-[color:var(--color-brand)] transition-colors">{r.data.titleZh ?? r.data.title}</span>
-                  <span class="block text-sm text-[color:var(--color-ink-soft)] mt-0.5 line-clamp-1">{r.data.newsBrief}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {relatedTerms.length > 0 && (
-        <div class="mt-8 pt-6 border-t border-neutral-200">
-          <p class="text-sm font-medium text-[color:var(--color-ink)] mb-3">相關名詞解釋</p>
-          <div class="flex flex-wrap gap-2">
-            {relatedTerms.map((t) => (
-              <a href={`/glossary/${t.slug}/`} class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 text-sm text-[color:var(--color-ink-soft)] hover:border-[color:var(--color-brand)] hover:text-[color:var(--color-brand)] transition-colors">
-                {t.term}
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div class="mt-8 pt-6 border-t border-neutral-200 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <a href={target.pageUrl} class="inline-flex items-center gap-1 font-medium text-[color:var(--color-brand)] hover:underline">前往 {target.title} →</a>
-        <a href="/news/" class="text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]">看更多議題追蹤</a>
-        <a href="/guides/" class="text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]">情境指南</a>
-        <a href="/glossary/" class="text-[color:var(--color-ink-soft)] hover:text-[color:var(--color-brand)]">名詞解釋</a>
-      </div>
-    </section>
-
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>

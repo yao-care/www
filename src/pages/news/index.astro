@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import FooterLinks from '../../components/FooterLinks.astro';
-import ContactMap from '../../components/ContactMap.astro';
+import ContactBlock from '../../components/v26/ContactBlock.astro';
+import PageHead from '../../components/v26/PageHead.astro';
 import NewsCard from '../../components/news/NewsCard.astro';
 import { getCollection } from 'astro:content';
 import { NEWS_TARGETS, NEWS_TARGET_BY_SLUG } from '../../news.config';
@@ -33,146 +34,48 @@ const categoryCounts = CATEGORIES.reduce<Record<string, number>>((acc, c) => {
 ---
 <BaseLayout title={pageTitle} description={pageDescription} ogType="website">
   <Nav />
-  <main class="pt-20">
-    <!-- breadcrumb -->
-    <div class="max-w-7xl mx-auto px-4 lg:px-6 pt-6 text-sm text-[color:var(--color-ink-soft)]">
-      <a href="/" class="hover:text-[color:var(--color-brand)]">首頁</a>
-      <span class="mx-1.5">›</span>
-      <span class="text-[color:var(--color-ink)]">議題追蹤封存</span>
-    </div>
+  <main class="v26">
+    <PageHead here="議題追蹤封存" title="議題追蹤（歷史封存）" lead={`蒐集智慧醫療、AI 系統與數位行銷相關的公開新聞，以本團隊的實際服務為對照寫成的評論文，共 ${totalCount} 篇，最後一批發表於 2026 年 7 月。`} small>
+      <p class="body more">
+        這個區塊已不再新增文章。每天追蹤到的新議題現在收在各<a href="/topics/">主題頁</a>的「近期動態」，同一個主題的現況、數據與我們的回應整理在一起，比逐篇讀更快看到全貌。
+      </p>
+      <a class="go" href="/topics/">看最新議題動態</a>
+    </PageHead>
 
-    <!-- hero -->
-    <section class="pt-10 pb-8 md:pt-14 md:pb-12">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-[color:var(--color-brand)]">
-          Issue Tracking
-        </p>
-        <h1 class="mt-3 text-3xl md:text-5xl font-bold leading-tight max-w-4xl">議題追蹤（歷史封存）</h1>
-        <p class="mt-4 text-lg md:text-xl text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          蒐集智慧醫療、AI 系統與數位行銷相關的公開新聞，以本團隊的實際服務為對照寫成的評論文，
-          共 {totalCount} 篇，最後一批發表於 2026 年 7 月。
-        </p>
-        <p class="mt-4 text-base md:text-lg text-[color:var(--color-ink-soft)] max-w-3xl leading-relaxed">
-          這個區塊已不再新增文章。每天追蹤到的新議題現在收在各
-          <a href="/topics/" class="font-medium text-[color:var(--color-brand)] hover:underline">主題頁</a>
-          的「近期動態」，同一個主題的現況、數據與我們的回應整理在一起，比逐篇讀更快看到全貌。
-        </p>
-        <a
-          href="/topics/"
-          class="mt-6 inline-flex items-center gap-1.5 text-base font-medium text-[color:var(--color-brand)] hover:underline"
-        >
-          看最新議題動態
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
+    <section class="wrap" id="news-filter">
+      <div class="f">
+        <span>分類：</span>
+        <button type="button" data-filter="cat" data-value="all" class="news-chip news-chip-active" aria-pressed="true">全部 · {totalCount}</button>
+        {CATEGORIES.map((c) => <button type="button" data-filter="cat" data-value={c.slug} class="news-chip" aria-pressed="false">{c.label} · {categoryCounts[c.slug]}</button>)}
+      </div>
+      <div class="f">
+        <span>服務：</span>
+        <button type="button" data-filter="target" data-value="all" class="news-chip news-chip-active" aria-pressed="true">全部</button>
+        {NEWS_TARGETS.map((t) => <button type="button" data-filter="target" data-value={t.slug} class="news-chip" aria-pressed="false">{t.title} · {targetCounts[t.slug]}</button>)}
       </div>
     </section>
 
-    <!-- filter chips -->
-    <section class="pb-6">
-      <div class="max-w-7xl mx-auto px-4 lg:px-6">
-        <div id="news-filter" class="space-y-3">
-          <!-- category row -->
-          <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center text-xs text-[color:var(--color-ink-muted)] mr-1">分類：</span>
-            <button
-              type="button"
-              data-filter="cat"
-              data-value="all"
-              class="news-chip news-chip-active"
-            >全部 · {totalCount}</button>
-            {CATEGORIES.map((c) => (
-              <button
-                type="button"
-                data-filter="cat"
-                data-value={c.slug}
-                class="news-chip"
-              >{c.label} · {categoryCounts[c.slug]}</button>
-            ))}
-          </div>
-          <!-- target row -->
-          <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center text-xs text-[color:var(--color-ink-muted)] mr-1">服務：</span>
-            <button
-              type="button"
-              data-filter="target"
-              data-value="all"
-              class="news-chip news-chip-active"
-            >全部</button>
-            {NEWS_TARGETS.map((t) => (
-              <button
-                type="button"
-                data-filter="target"
-                data-value={t.slug}
-                class="news-chip"
-              >{t.title} · {targetCounts[t.slug]}</button>
-            ))}
-          </div>
-        </div>
+    <section class="wrap all">
+      <div id="news-grid">
+        {items.map((entry) => (
+          <div class="news-item" data-cat={NEWS_TARGET_BY_SLUG[entry.data.target].category} data-target={entry.data.target}><NewsCard entry={entry} /></div>
+        ))}
       </div>
+      <p id="news-empty-msg" class="hidden">此分類目前沒有議題追蹤；切換其他分類試試。</p>
     </section>
 
-    <!-- empty state or grid -->
-    {items.length === 0 ? (
-      <section class="py-20">
-        <div class="max-w-3xl mx-auto px-4 lg:px-6 text-center">
-          <p class="text-base text-[color:var(--color-ink-soft)]">
-            議題追蹤系統首次上線中。<br />
-            自動排程啟動後，每天清晨會在這裡自動產生新一批評論文。
-          </p>
-        </div>
-      </section>
-    ) : (
-      <section class="pb-20">
-        <div class="max-w-7xl mx-auto px-4 lg:px-6">
-          <div id="news-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
-            {items.map((entry) => {
-              const cat = NEWS_TARGET_BY_SLUG[entry.data.target].category;
-              return (
-                <div class="news-item" data-cat={cat} data-target={entry.data.target}>
-                  <NewsCard entry={entry} showTarget={true} />
-                </div>
-              );
-            })}
-          </div>
-          <p
-            id="news-empty-msg"
-            class="hidden mt-10 text-center text-sm text-[color:var(--color-ink-soft)]"
-          >此分類目前沒有議題追蹤；切換其他分類試試。</p>
-        </div>
-      </section>
-    )}
-
-    <ContactMap />
+    <ContactBlock intro={false} />
   </main>
   <FooterLinks />
 </BaseLayout>
-
-<style is:global>
-  .news-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.4rem 0.85rem;
-    border-radius: 9999px;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-ink-soft);
-    background: #fff;
-    border: 1px solid rgb(229 229 229);
-    transition: all 0.15s ease;
-    cursor: pointer;
-  }
-  .news-chip:hover {
-    border-color: var(--color-brand);
-    color: var(--color-brand);
-  }
-  .news-chip-active {
-    background: var(--color-brand);
-    color: #fff;
-    border-color: var(--color-brand);
-  }
-  .news-chip-active:hover {
-    color: #fff;
-  }
+<style>
+  .more { margin-top: 1rem; max-width: 48rem; }
+  .f { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding-block: 0.6rem; border-top: 1px solid var(--color-rule); }
+  .news-chip { min-height: 2.75rem; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-soft); cursor: pointer; }
+  .news-chip:hover { color: var(--color-brand); }
+  .news-chip-active { color: var(--color-text); box-shadow: inset 0 -3px 0 var(--color-brand); }
+  .all { padding-block: 1.5rem 4rem; }
+  @media (min-width: 64rem) { #news-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5rem; } }
 </style>
 
 <script>
@@ -190,7 +93,9 @@ const categoryCounts = CATEGORIES.reduce<Record<string, number>>((acc, c) => {
         state[filter] = value;
         // toggle active
         root.querySelectorAll<HTMLButtonElement>(`button[data-filter="${filter}"]`).forEach((b) => {
-          b.classList.toggle('news-chip-active', b.getAttribute('data-value') === value);
+          const on = b.getAttribute('data-value') === value;
+          b.classList.toggle('news-chip-active', on);
+          b.setAttribute('aria-pressed', String(on));
         });
         applyFilter();
       });
