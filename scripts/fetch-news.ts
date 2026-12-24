@@ -486,7 +486,8 @@ function writeNewsFile(
     fetchedAt: new Date().toISOString(),
     newsBrief: fixTerms(draft.newsBrief),
     issueAnalysis: fixTerms(draft.issueAnalysis),
-    designResponse: fixTerms(draft.designResponse),
+    // proofPoint 編號是給守門核對用的，不寫進站上文字
+    designResponse: fixTerms(draft.designResponse).replace(/ ?[（(][^（()）]{0,20}proof ?Points?[^（()）]{0,40}[)）] ?/gi, ''),
     tags: (draft.tags ?? []).map(fixTerms),
     relevance: Math.round(relevance * 100) / 100,
     highlight,

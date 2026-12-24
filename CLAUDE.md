@@ -362,7 +362,7 @@ $WWW_REPO_DIR/            ← 原始碼（本目錄）；push main 由 GitHub Ac
   - 段落用 `.band`／`.band-mist`（白、淺灰藍兩種底交替）＋`.wrap`；內容排法從 `.rows`（橫排）、`.ruled`（直欄）、`.line-flow`（流程）、`.split`（左標題右內容）、`.pair`、`.ticks`、`.signals`（紅黃綠）、`.tbl` 選，相鄰兩段不要用同一種
   - 按鈕：`.act` 主要動作、`.go` 文字連結、`.bubble` 只給 LINE。圓角只用在 LINE 對話與 LINE 按鈕，不用卡片陰影、不用英文小標、不用 emoji 當圖示
   - 品牌橘只給按鈕、連結、標記；淺灰藍底上的橘字用 `--color-brand-deep`（對比才夠）
-- **藥提醒截圖的個資**：頁面用的 LINE 對話在 `src/components/v26/chats.ts`，不得放姓名、病歷號、慢箋號、看診日期、生日；`public/assets/images/app/` 是遮蔽過的截圖，要裁圖只能從這裡裁
+- **藥提醒截圖的個資**：頁面用的 LINE 對話在 `src/components/v26/chats.ts`，不得放姓名、病歷號、慢箋號、看診日期、生日；舊截圖（`public/assets/images/app/`）與 `public/contents/` 量測圖 2026-12-24 已整批下架，不得放回
 - 專利對外寫公告號 `TWI749621B`（`seo.config.ts` 的 `ORG_PATENT`），公開號 `TW202202123A` 是同一申請案 TW109122681
 
 ### 內容守門（去 AI 味，build gate 掃 md/mdx，2026-07-21 全站統一）

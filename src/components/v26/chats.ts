@@ -2,7 +2,7 @@ import type { ChatMsg } from './LineChat.astro';
 
 const pills = '/assets/images/yaocare/';
 
-/** 09:00 兩種藥，一次提醒到回報完成（對照 public/assets/images/app/1–4.jpg） */
+/** 09:00 兩種藥，一次提醒到回報完成 */
 export const REMINDER: readonly ChatMsg[] = [
   { text: '您好：現在時間 09:00，提醒您共需服用 2 種藥物，依序提醒給您～', time: '09:00' },
   { card: { img: `${pills}pill-crestor.webp`, alt: '粉紅色圓形藥錠正反面，旁邊有公分尺', title: '第 1 種', sub: '每二日一次', actions: ['已用藥', '未用藥'] }, time: '09:00' },
