@@ -54,25 +54,27 @@ const news = (await getCollection('news', ({ data }) => data.highlight === true)
   <main class="v26">
     <!-- 開頭：公司做什麼，加三個真的在跑的畫面 -->
     <section class="hero wrap">
-      <h1><span>yao.care</span> 用 AI 接手專業領域的硬問題</h1>
-      <div class="stage">
-        <figure class="s-main">
-          <img class="shot" src={`${HOME}geri-question.webp`} alt="Smart Geri 自我檢視，問過去一年內是否曾經跌倒，按鈕有「沒有」和「有」" width="760" height="935" fetchpriority="high" />
-          <figcaption><b>Smart Geri</b>長輩衰弱自評</figcaption>
-        </figure>
-        <figure>
-          <img class="shot" src={`${HOME}ods-check.webp`} alt="ODS 公文 AI 的函稿，下方顯示格式檢核 24/24 通過" width="776" height="650" />
-          <figcaption><b>ODS</b>公文格式檢核</figcaption>
-        </figure>
-        <figure>
-          <img class="shot" src={`${HOME}huatuo-crop.webp`} alt="AI 華佗開始問診的畫面，列出望、聞、問、切四項" width="776" height="650" />
-          <figcaption><b>AI 華佗</b>中醫問診</figcaption>
-        </figure>
+      <div class="hero-first">
+        <h1><span>yao.care</span> 用 AI 接手專業領域的硬問題</h1>
+        <div class="stage">
+          <figure class="s-main">
+            <img class="shot" src={`${HOME}geri-question.webp`} alt="Smart Geri 自我檢視，問過去一年內是否曾經跌倒，按鈕有「沒有」和「有」" width="760" height="935" fetchpriority="high" />
+            <figcaption><b>Smart Geri</b>長輩衰弱自評</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src={`${HOME}ods-check.webp`} alt="ODS 公文 AI 的函稿，下方顯示格式檢核 24/24 通過" width="776" height="650" />
+            <figcaption><b>ODS</b>公文格式檢核</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src={`${HOME}huatuo-crop.webp`} alt="AI 華佗開始問診的畫面，列出望、聞、問、切四項" width="776" height="650" />
+            <figcaption><b>AI 華佗</b>中醫問診</figcaption>
+          </figure>
+        </div>
+        <p class="lead">
+          藥提醒每天在 LINE 上提醒人按時吃藥，AI 華佗的每一步辨證都追得到規則與證據，
+          Smart Geri 幫長輩篩衰弱，情報系統半夜自己跑完 500 家公司。四條業務線，做的都是上線之後還會繼續運轉的東西。
+        </p>
       </div>
-      <p class="lead">
-        藥提醒每天在 LINE 上提醒人按時吃藥，AI 華佗的每一步辨證都追得到規則與證據，
-        Smart Geri 幫長輩篩衰弱，情報系統半夜自己跑完 500 家公司。四條業務線，做的都是上線之後還會繼續運轉的東西。
-      </p>
       <ul class="lines">
         {CATEGORIES.map((c) => (
           <li><a href={c.href}><b>{c.label}</b><span><i>{c.caretag.yao}</i>・{c.caretag.word}</span></a></li>
@@ -411,4 +413,45 @@ const news = (await getCollection('news', ({ data }) => data.highlight === true)
     .iss { padding-bottom: 7rem; }
     .iss li { display: grid; grid-template-columns: 9rem 1fr; }
   }
+
+  .hero { --nav: calc(4rem + 1px); }   /* 固定導覽列的高度（Nav.astro），電腦 5rem */
+  @media (min-width: 64rem) { .hero { --nav: calc(5rem + 1px); } }
+  /* 第一個畫面（2026-12-27）：.hero-first＝標題＋畫面＋介紹，剛好一個螢幕；四條業務線接在下面 */
+  @media (max-width: 63.98rem) { .hero-first { display: block; }}
+  @media (max-width: 47.98rem) and (min-height: 500px) {
+    .hero { padding-top: var(--nav); }
+    .hero-first { box-sizing: border-box; min-height: calc(100vh - var(--nav)); min-height: calc(100svh - var(--nav)); padding: clamp(.4rem,2vh,1.5rem) 0 clamp(.4rem,1.6vh,1.25rem); display: flex; flex-direction: column; gap: clamp(.4rem,1.8vh,1rem); }
+    .hero-first h1 { margin: 0; font-size: clamp(1.75rem,min(10vw,5.4vh),2.5rem); line-height: 1.2; }
+    .hero-first h1 span { font-size: var(--text-xs); line-height: 1.3; }
+    .hero-first .stage { flex: 1; contain: size; min-height: 11rem; margin: 0; display: grid; grid-template-columns: 1.75fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: .6rem .75rem; }
+    .hero-first figure { min-height: 0; display: flex; flex-direction: column; }
+    .hero-first .s-main { grid-column: 1; grid-row: 1/span 2; }
+    .hero-first .shot { flex: 1; min-height: 0; height: 0; width: 100%; object-fit: cover; object-position: 50% 0; }
+    .hero-first .s-main .shot { object-fit: contain; background: var(--color-shot); }
+    .hero-first figcaption { font-size: var(--text-xs); line-height: 1.25; padding-top: .15rem; }
+    .hero-first figure:not(.s-main) figcaption b { display: block; }
+    .hero-first .s-main figcaption { white-space: nowrap; }
+    .hero-first .s-main figcaption b { margin-right: .3em; }
+    .hero-first .lead { margin: 0; line-height: 1.4; }
+  }
+  /* 很矮的手機：第一個畫面只放題卡，另外兩張接在正下方 */
+  @media (max-width: 47.98rem) and (min-height: 500px) and (max-height: 619.98px) {
+    .hero-first { position: relative; margin-bottom: 14rem; }
+    .hero-first .stage { grid-template-columns: minmax(0,1fr); }
+    .hero-first figure:not(.s-main) { position: absolute; top: calc(100% + .75rem); width: calc(50% - .5rem); }
+    .hero-first figure:nth-child(2) { left: 0; }
+    .hero-first figure:nth-child(3) { right: 0; }
+    .hero-first figure:not(.s-main) .shot { flex: none; height: auto; aspect-ratio: 776/650; }
+  }
+  @media (min-width: 64rem) { .hero-first { grid-column: 1/-1; display: grid; grid-template-columns: 1fr min(41rem,54vw); column-gap: 3rem; grid-template-rows: auto 1fr; }}
+  @media (min-width: 64rem) and (min-height: 500px) and (max-height: 899.98px) {
+    .hero { padding-top: var(--nav); }
+    .hero-first { box-sizing: border-box; min-height: calc(100vh - var(--nav)); min-height: calc(100svh - var(--nav)); padding-block: clamp(1.25rem,4vh,3.5rem); }
+    .hero-first .stage { min-height: 0; }
+    .hero-first figure { min-height: 0; display: flex; flex-direction: column; }
+    .hero-first .shot { flex: 1; min-height: 0; height: 0; width: 100%; object-fit: cover; object-position: 50% 0; }
+    .hero-first .s-main .shot { object-fit: contain; background: var(--color-shot); }
+    .hero .lines { margin-top: 0; }
+  }
+  /* 高度 900px 以上的電腦：原本就完整，維持原樣 */
 </style>
