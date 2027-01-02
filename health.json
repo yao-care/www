@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "updated": "2027-01-01T13:52:48Z",
+  "updated": "2027-01-02T07:47:30Z",
   "max_age_hours": 0,
   "jobs": [
     {
       "name": "SMART清單同步",
       "ok": true,
-      "run_at": "2027-01-01T08:28:11Z",
-      "last_ok": "2027-01-01T08:28:11Z"
+      "run_at": "2027-01-02T07:47:23Z",
+      "last_ok": "2027-01-02T07:47:23Z"
     },
     {
       "name": "TxGNN數字同步",
